@@ -87,7 +87,7 @@ impl App {
 
     /// A folder and, when open, what is below it. `way`: the folder is in the branch that leads to
     /// the current one (under the pin or drive it is reached from). A folder on that way shows only
-    /// the next folder of it and a "… jeszcze N folderów" row, so the tree is just the path being
+    /// the next folder of it and a "+ jeszcze N folderów" row, so the tree is just the path being
     /// worked in (the owner wants it minimal); that row, its arrow, → or Widok ▸ Pełne drzewo
     /// folderów show all its folders.
     #[allow(clippy::too_many_arguments)] // as tree_row, whose arguments it passes on
@@ -131,10 +131,11 @@ impl App {
         if net { file_label(p) } else { self.dname(p) }
     }
 
-    /// "… jeszcze 23 foldery": shows all folders of a folder on the way; `depth`: of those folders.
+    /// "+ jeszcze 23 foldery": shows all folders of a folder on the way; `depth`: of those folders.
     fn tree_more(&mut self, ui: &mut Ui, depth: usize, n: usize) -> bool {
         let text = t!("tree.more", n = n, folders = plural("folders", n as u64));
-        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::CLICK);
+        // lower and quieter than a folder row, so the path's own folders lead
+        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::CLICK);
         named(&resp, egui::Role::Button, &text);
         let p = ui.painter();
         if resp.hovered() {
@@ -142,7 +143,9 @@ impl App {
         }
         // in the label column of the folders it stands for, as one more of them
         let x = rect.left() + 10.0 + depth as f32 * 12.0 + 44.0;
-        p.text(pos2(x, rect.center().y), Align2::LEFT_CENTER, text, FontId::proportional(14.0), pal().dim);
+        // cut at the row's end (the scrollbar's side), not drawn under it
+        let p = p.with_clip_rect(rect.shrink2(vec2(4.0, 0.0)).intersect(p.clip_rect()));
+        p.text(pos2(x, rect.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.5), pal().dim);
         resp.on_hover_text(t!("tree.more_tip")).clicked()
     }
 

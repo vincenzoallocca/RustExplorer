@@ -73,6 +73,13 @@ fn ago(t: Option<SystemTime>) -> Option<String> {
     (secs < RECENT_SECS).then(|| rx_core::fmt_ago(secs))
 }
 
+/// What made a row green, as its date says it: "40 min temu" for a change, "dodano 40 min temu"
+/// for a file that came recently with an older date of its own (copied, downloaded, unpacked), so
+/// a green row never shows only a date from years ago. None: not green.
+fn fresh(e: &Entry) -> Option<String> {
+    ago(e.modified).or_else(|| Some(t!("ago.added", ago = ago(e.added)?)))
+}
+
 // ---------- listing ----------
 #[derive(Clone)]
 struct Entry {
@@ -81,6 +88,8 @@ struct Entry {
     dir: bool,
     size: Option<u64>,
     modified: Option<SystemTime>,
+    /// when it came to this folder, if after its last change (a copy keeps the old date)
+    added: Option<SystemTime>,
     attrs: u32,
     kind: Kind,
     type_name: Arc<str>,
@@ -896,33 +905,38 @@ impl eframe::App for App {
         if self.about {
             let (version, build) = update::version();
             let mut close = false;
-            let r = egui::Modal::new(egui::Id::unique("o_programie")).show(&ctx, |ui| {
-                ui.set_width(360.0);
-                ui.horizontal(|ui| {
-                    ui.add(egui::Image::new((self.logo.id(), vec2(32.0, 32.0))));
-                    ui.label(RichText::new(APP_NAME).heading());
+            let r = egui::Modal::new(egui::Id::unique("o_programie")).frame(dialog_frame()).show(&ctx, |ui| {
+                ui.set_width(400.0);
+                dialog_body(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.add(egui::Image::new((self.logo.id(), vec2(40.0, 40.0))));
+                        ui.add_space(8.0);
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 0.0;
+                            ui.label(RichText::new(APP_NAME).heading());
+                            // the build id only matters in a bug report: on hover
+                            ui.label(RichText::new(t!("main.about.version", version = version)).color(pal().dim)).on_hover_text(build);
+                        });
+                    });
+                    ui.add_space(12.0);
+                    // the version rises after every update; a local build never gets one
+                    let note = if update::published() { t!("main.about.version_note") } else { t!("main.about.version_note_local") };
+                    ui.add(egui::Label::new(RichText::new(note).color(pal().dim)).wrap());
+                    ui.add_space(10.0);
+                    ui.horizontal(|ui| {
+                        ui.label(t!("main.about.author"));
+                        ui.hyperlink_to("github.com/jarx-dev", "https://github.com/jarx-dev");
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(t!("main.about.source"));
+                        ui.hyperlink_to("github.com/jarx-dev/RustExplorer", "https://github.com/jarx-dev/RustExplorer");
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(t!("main.about.license")).color(pal().dim));
+                        ui.hyperlink_to(t!("main.about.coffee"), "https://buymeacoffee.com/jarx");
+                    });
                 });
-                ui.add_space(8.0);
-                ui.label(t!("main.about.version", version = version, build = build));
-                // the version rises after every update
-                ui.label(RichText::new(t!("main.about.version_note")).color(pal().dim));
-                ui.add_space(10.0);
-                ui.horizontal(|ui| {
-                    ui.label(t!("main.about.author"));
-                    ui.hyperlink_to("github.com/jarx-dev", "https://github.com/jarx-dev");
-                });
-                ui.horizontal(|ui| {
-                    ui.label(t!("main.about.source"));
-                    ui.hyperlink_to("github.com/jarx-dev/RustExplorer", "https://github.com/jarx-dev/RustExplorer");
-                });
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(t!("main.about.license")).color(pal().dim));
-                    ui.hyperlink_to(t!("main.about.coffee"), "https://buymeacoffee.com/jarx");
-                });
-                ui.add_space(12.0);
-                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                    close = ui.add(egui::Button::new(t!("common.close")).min_size(vec2(96.0, 32.0)).fill(pal().field).stroke(Stroke::new(1.0, pal().line))).clicked();
-                });
+                dialog_foot(ui, |ui| close = ui.add(dialog_button(t!("common.close"), false)).clicked());
             });
             if close || r.should_close() {
                 self.about = false;
@@ -931,25 +945,25 @@ impl eframe::App for App {
         // an encrypted archive asks for its password; Enter unpacks, Esc or Anuluj gives up
         if let Some((arc, pw, wrong, here)) = &mut self.ask_pw {
             let (mut go, mut cancel) = (false, false);
-            let r = egui::Modal::new(egui::Id::unique("haslo")).show(&ctx, |ui| {
-                ui.set_width(380.0);
-                ui.label(RichText::new(t!("main.pw.title")).heading());
-                ui.add_space(6.0);
-                ui.label(arc.file_name().unwrap_or_default().to_string_lossy());
-                ui.add_space(8.0);
-                let e = ui.add(egui::TextEdit::singleline(pw).password(true).hint_text(t!("main.pw.hint")).desired_width(f32::INFINITY));
-                if !e.has_focus() && !e.lost_focus() {
-                    e.request_focus();
-                }
-                go = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                if *wrong {
-                    ui.label(RichText::new(t!("main.pw.wrong")).color(pal().red));
-                }
-                ui.add_space(12.0);
-                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                    let plain = |t| egui::Button::new(t).min_size(vec2(96.0, 32.0)).fill(pal().field).stroke(Stroke::new(1.0, pal().line));
-                    cancel = ui.add(plain(t!("common.cancel"))).clicked();
-                    go |= ui.add(plain(t!("main.pw.extract"))).clicked();
+            let r = egui::Modal::new(egui::Id::unique("haslo")).frame(dialog_frame()).show(&ctx, |ui| {
+                ui.set_width(420.0);
+                dialog_body(ui, |ui| {
+                    ui.label(RichText::new(t!("main.pw.title")).heading());
+                    ui.add_space(6.0);
+                    ui.label(arc.file_name().unwrap_or_default().to_string_lossy());
+                    ui.add_space(8.0);
+                    let e = ui.add(egui::TextEdit::singleline(pw).password(true).hint_text(t!("main.pw.hint")).desired_width(f32::INFINITY));
+                    if !e.has_focus() && !e.lost_focus() {
+                        e.request_focus();
+                    }
+                    go = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                    if *wrong {
+                        ui.label(RichText::new(t!("main.pw.wrong")).color(pal().red));
+                    }
+                });
+                dialog_foot(ui, |ui| {
+                    cancel = ui.add(dialog_button(t!("common.cancel"), false)).clicked();
+                    go |= ui.add(dialog_button(t!("main.pw.extract"), true)).clicked();
                 });
             });
             if go && !pw.is_empty() {
@@ -964,16 +978,16 @@ impl eframe::App for App {
         // a Tak/Anuluj question; Enter says yes, Esc or Anuluj no
         if let Some(q) = &self.ask {
             let (mut yes, mut no) = (false, false);
-            let r = egui::Modal::new(egui::Id::unique("pytanie")).show(&ctx, |ui| {
-                ui.set_width(400.0);
-                ui.label(RichText::new(&q.title).heading());
-                ui.add_space(8.0);
-                ui.label(&q.text);
-                ui.add_space(12.0);
-                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                    let plain = |t: &str| egui::Button::new(t).min_size(vec2(96.0, 32.0)).fill(pal().field).stroke(Stroke::new(1.0, pal().line));
-                    no = ui.add(plain(t!("common.cancel"))).clicked();
-                    let b = ui.add(plain(&q.yes));
+            let r = egui::Modal::new(egui::Id::unique("pytanie")).frame(dialog_frame()).show(&ctx, |ui| {
+                ui.set_width(420.0);
+                dialog_body(ui, |ui| {
+                    ui.label(RichText::new(&q.title).heading());
+                    ui.add_space(8.0);
+                    ui.add(egui::Label::new(&q.text).wrap());
+                });
+                dialog_foot(ui, |ui| {
+                    no = ui.add(dialog_button(t!("common.cancel"), false)).clicked();
+                    let b = ui.add(dialog_button(&q.yes, true));
                     if !b.has_focus() {
                         b.request_focus();
                     }

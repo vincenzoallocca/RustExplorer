@@ -64,7 +64,8 @@ pub(crate) fn list_dir(root: &Path, flat: bool) -> Result<Vec<Entry>, String> {
             } else {
                 e.file_name().to_string_lossy().into_owned()
             };
-            let newest = md.modified().ok().max(md.created().ok());
+            let added = md.created().ok().filter(|c| md.modified().ok().is_none_or(|m| *c > m));
+            let newest = md.modified().ok().max(added);
             let recent = newest.and_then(|t| SystemTime::now().duration_since(t).ok()).is_some_and(|d| d.as_secs() < RECENT_SECS);
             out.push(Entry {
                 recent,
@@ -72,6 +73,7 @@ pub(crate) fn list_dir(root: &Path, flat: bool) -> Result<Vec<Entry>, String> {
                 type_name: type_of(&name, dir),
                 size: (!dir).then_some(md.len()),
                 modified: md.modified().ok(),
+                added,
                 attrs: md.file_attributes(),
                 name,
                 path,
@@ -475,7 +477,11 @@ impl Tab {
                         Col::Name => Ordering::Equal,
                         Col::Size => x.size.cmp(&y.size),
                         Col::Type | Col::Attr => keys[ha].cmp(&keys[hb]),
-                        Col::Modified => x.modified.cmp(&y.modified),
+                        // the moment the column shows: a fresh copy by when it came, others by their date
+                        Col::Modified => {
+                            let at = |e: &Entry| if e.recent { e.added.max(e.modified) } else { e.modified };
+                            at(x).cmp(&at(y))
+                        }
                     }
                     .then_with(|| natural_cmp(&x.name, &y.name));
                     if asc { o } else { o.reverse() }
@@ -907,6 +913,7 @@ fn hit_entry(h: rx_core::index::Hit) -> Entry {
         type_name: type_of(&name, h.dir),
         size: h.size,
         modified: h.modified,
+        added: None,
         attrs: h.attrs,
         name,
         path: h.path,
@@ -1017,6 +1024,7 @@ mod tests {
             dir,
             size,
             modified: None,
+            added: None,
             attrs: 0,
             kind: Kind::File,
             type_name: "".into(),
@@ -1051,6 +1059,20 @@ mod tests {
         // the junction first, so that nothing is removed through it
         std::fs::remove_dir(dir.join("lacze")).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_green_row_says_what_made_it_green() {
+        rx_core::i18n::set_lang(rx_core::i18n::Lang::En);
+        let now = SystemTime::now();
+        let years = now - std::time::Duration::from_secs(400 * 86400);
+        let e = |modified, added| Entry { name: "x".into(), path: "x".into(), dir: false, size: None, modified: Some(modified), added, attrs: 0, kind: Kind::File, type_name: "".into(), recent: true, depth: 0 };
+        // a copy of an old file: when it came, not the old date alone
+        assert_eq!(fresh(&e(years, Some(now))).as_deref(), Some("added just now"));
+        // a change: as before
+        assert_eq!(fresh(&e(now, None)).as_deref(), Some("just now"));
+        // old and not added lately: not green, the date column shows the date
+        assert_eq!(fresh(&e(years, Some(years))), None);
     }
 
     #[test]

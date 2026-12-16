@@ -99,6 +99,9 @@ preview.download:
 preview.modified:
   en: Date modified
   pl: Zmodyfikowany
+preview.added:
+  en: Added here
+  pl: Dodany tutaj
 preview.attributes:
   en: Attributes
   pl: Atrybuty

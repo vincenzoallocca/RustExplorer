@@ -78,6 +78,11 @@ fn built_at() -> u64 {
     env!("RUSTEXPLORER_BUILT_AT").parse().unwrap_or(0)
 }
 
+/// Whether this build updates itself (built by the publish script); a local one never does.
+pub fn published() -> bool {
+    PUBLISHED
+}
+
 /// The short version, from the build time ("v26.1104.2135": year, month and day, hour and
 /// minute), so after an update it shows a later number; and the build id with its commit.
 pub fn version() -> (String, &'static str) {

@@ -55,6 +55,9 @@ ago.hr:
 ago.hr_min:
   en: "%{h} hr %{m} min ago"
   pl: "%{h} godz. %{m} min temu"
+ago.added:
+  en: "added %{ago}"
+  pl: "dodano %{ago}"
 
 # ---------- file types (they win over the shell's, which mix languages) ----------
 type.pdf:

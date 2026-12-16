@@ -735,7 +735,7 @@ impl App {
                     ),
                     (e.type_name.to_string(), false),
                     // a fresh change reads "40 min temu" (the exact time is in the preview); one repaint a minute keeps it true
-                    match ago(e.modified) {
+                    match fresh(&e) {
                         Some(a) => {
                             ui.ctx().request_repaint_after(std::time::Duration::from_secs(60));
                             (a, false)
@@ -1028,6 +1028,10 @@ impl App {
                     new_in = Some(side);
                 }
                 self.file_list(ui);
+                // a hairline of accent round the pane commands go to, so a paste never lands in the other
+                if is_active {
+                    ui.painter().rect_stroke(rect, cr(0.0), Stroke::new(1.0, pal().accent.gamma_multiply(0.55)), StrokeKind::Inside);
+                }
                 self.tab_drop_zone(ui, rect, side);
                 self.inactive_pane = false;
             });

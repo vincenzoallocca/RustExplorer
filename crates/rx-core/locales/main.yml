@@ -32,11 +32,14 @@ main.drag.bookmarks:
   en: Drop on Bookmarks in the tree
   pl: Upuść na Zakładkach w drzewie
 main.about.version:
-  en: "Version %{version} (build %{build})"
-  pl: "Wersja %{version} (build %{build})"
+  en: "Version %{version}"
+  pl: "Wersja %{version}"
 main.about.version_note:
   en: "The version is the build date and time (yy.mmdd.hhmm); the app updates itself."
   pl: "Wersja to data i godzina zbudowania (rr.mmdd.ggmm); program aktualizuje się sam."
+main.about.version_note_local:
+  en: "The version is the build date and time (yy.mmdd.hhmm). This is a local build: it doesn't update itself."
+  pl: "Wersja to data i godzina zbudowania (rr.mmdd.ggmm). To lokalna kompilacja: nie aktualizuje się sama."
 main.about.author:
   en: "Author: Jarosław Hartwich,"
   pl: "Autor: Jarosław Hartwich,"

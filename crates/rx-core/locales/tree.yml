@@ -5,8 +5,8 @@ tree.remove_bookmark:
   en: Remove from bookmarks
   pl: Usuń z zakładek
 tree.more:
-  en: "… %{n} more %{folders}"
-  pl: "… jeszcze %{n} %{folders}"
+  en: "+ %{n} more %{folders}"
+  pl: "+ jeszcze %{n} %{folders}"
 tree.more_tip:
   en: Show all folders at this level
   pl: Pokaż wszystkie foldery na tym poziomie
