@@ -140,9 +140,11 @@ impl App {
                     // folders and drives opened anywhere come to this EXE (sys::handler); what the keys
                     // held before is kept and put back when it is unticked
                     if let (Some(exe), Some(backup)) = (std::env::current_exe().ok(), sys::handler::backup_file()) {
-                        let on = sys::handler::is_on(&exe);
+                        // on while a backup is kept, too: a write that half failed, or another copy's
+                        // command, is still put back by a click
+                        let on = sys::handler::is_on(&exe) || backup.exists();
                         if check_entry(ui, ic::CHECK, on, &t!("bars.file.folder_handler", app = APP_NAME), "").on_hover_text(t!("bars.file.folder_handler_tip")).clicked() {
-                            let r = if on { sys::handler::restore(&backup) } else { sys::handler::enable(&exe, &backup) };
+                            let r = if on { sys::handler::restore(&exe, &backup) } else { sys::handler::enable(&exe, &backup) };
                             if let Err(e) = r {
                                 self.msg = Some(t!("bars.file.folder_handler_error", app = APP_NAME, error = e));
                             }

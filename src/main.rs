@@ -1211,7 +1211,7 @@ fn main() -> eframe::Result {
             // run's (its throw-away layout has none, so English)
             let lang = args.iter().position(|a| a == "--lang").and_then(|i| args.get(i + 1)).and_then(|v| rx_core::i18n::Lang::from_code(v));
             rx_core::i18n::set_lang(lang.unwrap_or_else(|| rx_core::i18n::lang_of_layout(layout.as_deref())));
-            let mut app = App::new(&cc.egui_ctx, start.unwrap_or_default(), shot, chan.lock().unwrap().take());
+            let mut app = App::new(&cc.egui_ctx, start.clone().unwrap_or_default(), shot, chan.lock().unwrap().take());
             app.last_window = cc.storage.and_then(|s| s.get_string(WINDOW_KEY)).filter(|w| !w.contains("-32000"));
             // restarted by an update while minimized or in the tray: the window goes there before
             // its first frame, with its icons, so nothing flashes (eframe would show it normally first)
@@ -1272,7 +1272,15 @@ fn main() -> eframe::Result {
                 cc.egui_ctx.set_theme(app.theme);
             }
             if let Some(text) = layout {
-                app.restore(&cc.egui_ctx, &text, explicit);
+                // a folder given (a double click as the folder handler) comes next to the saved tabs,
+                // as it does in the running copy (tray::ask_to_open); a test run's start is its only tab
+                app.restore(&cc.egui_ctx, &text, is_shot);
+                if let Some(s) = start.as_ref().filter(|_| explicit && !is_shot) {
+                    match app.tabs.iter().position(|t| t.path == *s) {
+                        Some(i) => app.cur = i,
+                        None => app.run(Act::NewTab(Some(s.clone())), &cc.egui_ctx),
+                    }
+                }
             }
             // not on every start: the shell checks that Documents is there, slow on a share that does not answer
             if app.tabs[0].path.as_os_str().is_empty() {

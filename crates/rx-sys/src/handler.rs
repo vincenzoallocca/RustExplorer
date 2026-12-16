@@ -147,6 +147,26 @@ pub fn restore_ops(all: &[Before]) -> Vec<Op> {
     values.into_iter().chain(made.into_iter().map(Op::DeleteKey)).collect()
 }
 
+/// What turns the handler off when its backup is gone: only the values still as `exe` wrote
+/// them go (the keys stay, empty, which is how Windows has them anyway).
+pub fn forget_ops(now: &[Before], exe: &Path) -> Vec<Op> {
+    let mut ops = vec![];
+    for b in now {
+        let e = &ENTRIES[b.entry];
+        let [_, shell, _, cmd] = keys(e);
+        if b.default.as_ref().is_some_and(|v| v.data.eq_ignore_ascii_case(&command(exe, e))) {
+            ops.push(Op::DeleteValue(cmd.clone(), None));
+            if b.delegate.as_ref().is_some_and(|v| v.data.is_empty()) {
+                ops.push(Op::DeleteValue(cmd, Some(DELEGATE)));
+            }
+            if e.default_verb && b.shell_default.as_ref().is_some_and(|v| v.data == e.verb) {
+                ops.push(Op::DeleteValue(shell, None));
+            }
+        }
+    }
+    ops
+}
+
 /// The backup as kept on disk: a block per entry, named by its verb's key.
 pub fn to_text(all: &[Before]) -> String {
     let val = |name: &str, v: &Option<Value>| v.as_ref().map(|v| format!("{name}={}:{}\n", v.kind, v.data)).unwrap_or_default();
@@ -215,7 +235,8 @@ mod reg {
             return Ok(None);
         }
         r.ok().map_err(|e| e.message())?;
-        if kind != REG_SZ && kind != REG_EXPAND_SZ {
+        // a line break would not survive the backup's lines
+        if kind != REG_SZ && kind != REG_EXPAND_SZ || buf[..len as usize / 2].iter().any(|&c| c == '\n' as u16 || c == '\r' as u16) {
             return Err(format!("{k}: {}", rx_core::t!("rx_sys.handler_value_kind")));
         }
         buf.truncate(len as usize / 2);
@@ -231,6 +252,8 @@ mod reg {
         Ok(Before { entry, existing, shell_default, default: if there { get(&k[3], None)? } else { None }, delegate: if there { get(&k[3], Some(DELEGATE))? } else { None } })
     }
 
+    /// Every op in turn, stopping at the first that fails; a key that will not go (something was
+    /// put below it since: not ours to remove) stays, and the rest goes on.
     pub(super) fn apply(ops: &[Op]) -> Result<(), String> {
         for op in ops {
             let r = match op {
@@ -239,8 +262,10 @@ mod reg {
                     unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str()), &name(*n), v.kind, Some(data.as_ptr().cast()), (data.len() * 2) as u32) }
                 }
                 Op::DeleteValue(k, n) => unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str()), &name(*n)) },
-                // fails, and stays, when something was put below it since: that is not ours to remove
-                Op::DeleteKey(k) => unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str())) },
+                Op::DeleteKey(k) => {
+                    let _ = unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str())) };
+                    continue;
+                }
             };
             if r != ERROR_FILE_NOT_FOUND {
                 r.ok().map_err(|e| rx_core::t!("rx_sys.registry", e = e.message()))?;
@@ -271,30 +296,41 @@ pub fn is_on(exe: &Path) -> bool {
 
 /// Makes `exe` open folders on disk, drives and Win+E. The keys' first state is kept in `backup`
 /// before anything changes; a backup already there (set before, by any copy) is that first state
-/// and stays.
+/// and stays. When a write fails halfway, what this call changed is put back.
 #[cfg(windows)]
 pub fn enable(exe: &Path, backup: &Path) -> Result<(), String> {
     let before = (0..ENTRIES.len()).map(reg::read).collect::<Result<Vec<_>, _>>()?;
-    if !backup.exists() {
+    let ours = !backup.exists();
+    if ours {
         if let Some(d) = backup.parent() {
             std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
         }
         std::fs::write(backup, to_text(&before)).map_err(|e| e.to_string())?;
     }
-    for b in &before {
-        reg::apply(&enable_ops(b, exe))?;
+    let r = before.iter().try_for_each(|b| reg::apply(&enable_ops(b, exe)));
+    if r.is_err() && ours {
+        let _ = reg::apply(&restore_ops(&before));
+        let _ = std::fs::remove_file(backup);
     }
     reg::tell_shell();
-    Ok(())
+    r
 }
 
-/// Puts the keys back as `backup` found them, then removes it.
+/// Turns the handler off: the keys as `backup` found them, then the backup goes. With no backup
+/// (its folder cleared), only the values `exe` wrote go.
 #[cfg(windows)]
-pub fn restore(backup: &Path) -> Result<(), String> {
+pub fn restore(exe: &Path, backup: &Path) -> Result<(), String> {
+    if !backup.exists() {
+        let now = (0..ENTRIES.len()).map(reg::read).collect::<Result<Vec<_>, _>>()?;
+        let r = reg::apply(&forget_ops(&now, exe));
+        reg::tell_shell();
+        return r;
+    }
     let text = std::fs::read_to_string(backup).map_err(|e| e.to_string())?;
     let before = from_text(&text).ok_or_else(|| rx_core::t!("rx_sys.handler_backup_damaged").to_string())?;
-    reg::apply(&restore_ops(&before))?;
+    let r = reg::apply(&restore_ops(&before));
     reg::tell_shell();
+    r?;
     std::fs::remove_file(backup).map_err(|e| e.to_string())
 }
 
@@ -317,6 +353,9 @@ mod tests {
         assert_eq!(start_target("shell:Downloads"), Target::Explorer("shell:Downloads".into()));
         assert_eq!(start_target("--tray"), Target::Other);
         assert_eq!(start_target("plik.txt"), Target::Other);
+        assert_eq!(start_target(r"\\?\C:\x"), Target::Folder(r"\\?\C:\x".into()));
+        // relative to the drive's current folder: no place of its own
+        assert_eq!(start_target("C:foo"), Target::Other);
     }
 
     fn before(entry: usize, existing: usize) -> Before {
@@ -365,6 +404,18 @@ mod tests {
     }
 
     #[test]
+    fn with_no_backup_only_our_own_values_go() {
+        let exe = Path::new(r"C:\RX\rust-explorer.exe");
+        let ours = |e: usize| Before { default: Some(sz(&command(exe, &ENTRIES[e]))), delegate: Some(sz("")), shell_default: Some(sz(ENTRIES[e].verb)), ..before(e, 4) };
+        let ops = forget_ops(&[ours(0), ours(2)], exe);
+        assert_eq!(ops.len(), 5, "command, empty COM verb, and the default verb where the entry set one");
+        // another program's command, or another copy's: left alone
+        let theirs = Before { default: Some(sz("other.exe %1")), ..ours(1) };
+        assert!(forget_ops(&[theirs], exe).is_empty());
+        assert!(forget_ops(&[ours(0)], Path::new(r"D:\other\rust-explorer.exe")).is_empty());
+    }
+
+    #[test]
     fn the_backup_reads_back_and_a_damaged_one_is_refused() {
         let mut all = laptop();
         all[0] = Before { default: Some(Value { kind: 2, data: r#""C:\a b.exe" "%1""#.into() }), delegate: Some(sz("")), shell_default: Some(sz("none")), ..before(0, 4) };
@@ -389,7 +440,8 @@ mod tests {
                 assert!(is_on(&exe));
             }
             Ok("off") => {
-                restore(&backup).unwrap();
+                let exe = PathBuf::from(std::env::var("RX_HANDLER_EXE").unwrap_or_default());
+                restore(&exe, &backup).unwrap();
                 assert!(!backup.exists());
             }
             _ => panic!("RX_HANDLER_STEP=on|off"),

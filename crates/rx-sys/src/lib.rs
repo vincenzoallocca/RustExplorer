@@ -1121,12 +1121,17 @@ pub fn single_instance(request: &str, on_show: impl Fn(Vec<String>) + Send + 'st
             let _ = CloseHandle(h);
             return false;
         }
-        // requests left for a copy that ended before reading them are not this run's; one made
-        // since the event above exists is, and stays
-        drop_requests_before(&mailbox, born);
+        // requests left long ago, for a copy that ended without reading them, are not this run's;
+        // recent ones are: a folder opened while the copy before was quitting, or since the event
+        // above exists
+        drop_requests_before(&mailbox, born.saturating_sub(RECENT_REQUEST.as_nanos()));
         // the handle stays open for the process's life: it is what makes this the running copy
         let raw = h.0 as usize;
         std::thread::spawn(move || {
+            let left = take_requests(&mailbox);
+            if !left.is_empty() {
+                on_show(left);
+            }
             while WaitForSingleObject(HANDLE(raw as *mut _), INFINITE) == WAIT_OBJECT_0 {
                 on_show(take_requests(&mailbox));
             }
@@ -1135,12 +1140,15 @@ pub fn single_instance(request: &str, on_show: impl Fn(Vec<String>) + Send + 'st
     }
 }
 
-/// Where later starts of the EXE at `exe` leave their requests for the running copy.
+/// How old a request left in the mailbox may be and still be opened by a copy that starts.
+const RECENT_REQUEST: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Where later starts of the EXE at `exe` leave their requests for the running copy. FNV-1a, not
+/// std's hasher, whose output may change between Rust releases: an updated build and the one
+/// before it must find the same place.
 fn mailbox_of(exe: &str) -> PathBuf {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::hash::DefaultHasher::new();
-    exe.hash(&mut h);
-    std::env::temp_dir().join(format!("RustExplorer.open-{:016x}", h.finish()))
+    let h = exe.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
+    std::env::temp_dir().join(format!("RustExplorer.open-{h:016x}"))
 }
 
 /// Leaves `text` in `dir` as a file of its own, whole: written under a temporary name, then
@@ -1171,11 +1179,9 @@ fn drop_requests_before(dir: &Path, nanos: u128) {
 fn take_requests(dir: &Path) -> Vec<String> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "req")).collect();
     files.sort();
-    files.into_iter().filter_map(|p| {
-        let text = std::fs::read_to_string(&p).ok();
-        let _ = std::fs::remove_file(&p);
-        text
-    }).collect()
+    // removed only once read (a file held a moment by an antivirus waits for the next wake), and
+    // taken only once removed (else it would open again at every wake)
+    files.into_iter().filter_map(|p| std::fs::read_to_string(&p).ok().filter(|_| std::fs::remove_file(&p).is_ok())).collect()
 }
 
 #[cfg(test)]
@@ -1397,12 +1403,15 @@ mod tests {
         assert!(take_requests(&dir).is_empty(), "each request is taken once");
         // a new running copy drops what was left before it began, not what came since
         post_request(&dir, "old").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(2));
         let born = now_nanos();
         post_request(&dir, "new").unwrap();
         drop_requests_before(&dir, born);
         assert_eq!(take_requests(&dir), ["new"]);
         // two mailboxes: one per EXE path
         assert_ne!(mailbox_of("c:/a/rust-explorer.exe"), mailbox_of("c:/b/rust-explorer.exe"));
+        // the same place for every build: FNV-1a of the path, fixed
+        assert!(mailbox_of("a").ends_with("RustExplorer.open-af63dc4c8601ec8c"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

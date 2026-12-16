@@ -134,8 +134,8 @@ bars.file.folder_handler:
   en: Open folders with %{app}
   pl: Otwieraj foldery w %{app}
 bars.file.folder_handler_tip:
-  en: "Folders and drives opened in Windows or other apps, and Win+E, open here. This PC, the Recycle Bin and Control Panel stay in Explorer. Unticking puts the previous setting back exactly."
-  pl: "Foldery i dyski otwierane w Windows lub innych programach oraz Win+E otwierają się tutaj. Ten komputer, Kosz i Panel sterowania zostają w Eksploratorze. Odznaczenie przywraca dokładnie poprzednie ustawienie."
+  en: "Folders and drives opened in Windows or other apps, and Win+E, open here. This PC, the Recycle Bin and Control Panel stay in Explorer. Unticking puts the previous setting back exactly. Untick it before moving or deleting the app, or folders will not open."
+  pl: "Foldery i dyski otwierane w Windows lub innych programach oraz Win+E otwierają się tutaj. Ten komputer, Kosz i Panel sterowania zostają w Eksploratorze. Odznaczenie przywraca dokładnie poprzednie ustawienie. Odznacz je przed przeniesieniem lub usunięciem aplikacji, inaczej foldery się nie otworzą."
 bars.file.folder_handler_error:
   en: "Open folders with %{app}: %{error}"
   pl: "Otwieranie folderów w %{app}: %{error}"
