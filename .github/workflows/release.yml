@@ -44,6 +44,8 @@ jobs:
           $name = "RustExplorer-$env:RUSTEXPLORER_BUILD.exe"
           New-Item -ItemType Directory dist | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/rust-explorer.exe dist/$name
+          # the same EXE under a fixed name: releases/latest/download/RustExplorer.exe (README's button)
+          Copy-Item dist/$name dist/RustExplorer.exe
           $exe = Get-Item dist/$name
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           $manifest = [ordered]@{
@@ -72,4 +74,4 @@ jobs:
         run: |
           gh release create "${{ steps.v.outputs.tag }}" --target $env:GITHUB_SHA `
             --title "RustExplorer ${{ steps.v.outputs.tag }}" --generate-notes `
-            (Get-Item dist/RustExplorer-*.exe).FullName dist/latest.json
+            (Get-Item dist/RustExplorer-*.exe).FullName dist/RustExplorer.exe dist/latest.json

@@ -151,7 +151,8 @@ impl App {
                         }
                     }
                     let on = update::crash_report::enabled();
-                    if check_entry(ui, ic::CHECK, on, t!("bars.file.crash_reports"), "").on_hover_text(t!("bars.file.crash_reports_tip")).clicked() {
+                    // a build with no report server (this repository's) sends nothing: no switch
+                    if update::crash_report::available() && check_entry(ui, ic::CHECK, on, t!("bars.file.crash_reports"), "").on_hover_text(t!("bars.file.crash_reports_tip")).clicked() {
                         update::crash_report::set_enabled(!on);
                         self.save_now = true;
                     }

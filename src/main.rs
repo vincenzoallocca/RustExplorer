@@ -929,7 +929,7 @@ impl eframe::App for App {
                     });
                     ui.horizontal(|ui| {
                         ui.label(t!("main.about.source"));
-                        ui.hyperlink_to("github.com/jarx-dev/RustExplorer", "https://github.com/jarx-dev/RustExplorer");
+                        ui.hyperlink_to("github.com/vincenzoallocca/RustExplorer", "https://github.com/vincenzoallocca/RustExplorer");
                     });
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(t!("main.about.license")).color(pal().dim));

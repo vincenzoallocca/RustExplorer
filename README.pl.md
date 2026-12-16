@@ -9,13 +9,13 @@
 **Darmowy menedżer plików dla Windows 10 i 11: dwa panele z kartami, ZIP i 7z edytowane jak foldery,
 szukanie po nazwie na wszystkich dyskach lokalnych w milisekundach i mapa tego, co zajmuje dysk.**
 
-<a href="https://github.com/jarx-dev/RustExplorer/releases/latest"><img src="docs/download-pl.svg" width="260" alt="Pobierz plik EXE"></a>
+<a href="https://github.com/vincenzoallocca/RustExplorer/releases/latest/download/RustExplorer.exe"><img src="docs/download-pl.svg" width="260" alt="Pobierz plik EXE"></a>
 
-<sub>Przenośny EXE ~19 MB · weź `RustExplorer-….exe` z listy Assets · bez podpisu cyfrowego ([pierwsze uruchomienie](#pobierz-i-uruchom))</sub>
+<sub>Przenośny EXE ~19 MB · przycisk go pobiera · bez podpisu cyfrowego ([pierwsze uruchomienie](#pobierz-i-uruchom))</sub>
 
-[![Najnowsze wydanie](https://img.shields.io/github/v/release/jarx-dev/RustExplorer?label=wydanie&color=1E6FD9)](https://github.com/jarx-dev/RustExplorer/releases/latest)
-[![Data wydania](https://img.shields.io/github/release-date/jarx-dev/RustExplorer?label=wydano)](https://github.com/jarx-dev/RustExplorer/releases/latest)
-[![CI](https://github.com/jarx-dev/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/jarx-dev/RustExplorer/actions/workflows/ci.yml)
+[![Najnowsze wydanie](https://img.shields.io/github/v/release/vincenzoallocca/RustExplorer?label=wydanie&color=1E6FD9)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
+[![Data wydania](https://img.shields.io/github/release-date/vincenzoallocca/RustExplorer?label=wydano)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
+[![CI](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml)
 [![Licencja MIT](https://img.shields.io/badge/licencja-MIT-green)](LICENSE)
 
 
@@ -195,10 +195,10 @@ się nie da, a poleceń z menu Windows program nie cofa.
 
 ## Pobierz i uruchom
 
-<a href="https://github.com/jarx-dev/RustExplorer/releases/latest"><img src="docs/download-pl.svg" width="240" alt="Pobierz plik EXE"></a>
+<a href="https://github.com/vincenzoallocca/RustExplorer/releases/latest/download/RustExplorer.exe"><img src="docs/download-pl.svg" width="240" alt="Pobierz plik EXE"></a>
 
-1. **Pobierz** `RustExplorer-….exe` z listy **Assets** na
-   [stronie wydania](https://github.com/jarx-dev/RustExplorer/releases/latest) (przycisk otwiera tę stronę).
+1. **Pobierz** `RustExplorer.exe` przyciskiem powyżej albo z listy **Assets** na
+   [stronie wydania](https://github.com/vincenzoallocca/RustExplorer/releases/latest).
 2. **Uruchom.** Nie ma czego instalować. Windows SmartScreen może ostrzec przed nieznanym wydawcą:
    „Więcej informacji” → „Uruchom mimo to”.
 
@@ -207,13 +207,13 @@ pochodzenia, którą sprawdza [GitHub CLI](https://cli.github.com/) (w cudzysło
 pobranego pliku):
 
 ```powershell
-gh attestation verify "C:\sciezka\do\RustExplorer.exe" -R jarx-dev/RustExplorer
+gh attestation verify "C:\sciezka\do\RustExplorer.exe" -R vincenzoallocca/RustExplorer
 ```
 
 Ustawienia i karty są w `%APPDATA%\RustExplorer`. Nowe wydania program pobiera sam, sprawdza ich
 rozmiar i SHA-256 i wraca do poprzedniej wersji, jeśli nowa się nie uruchomi.
 
-Coś nie działa albo brakuje Ci funkcji? [Zgłoś to w Issues](https://github.com/jarx-dev/RustExplorer/issues).
+Coś nie działa albo brakuje Ci funkcji? [Zgłoś to w Issues](https://github.com/vincenzoallocca/RustExplorer/issues).
 
 ## Wydajność
 
@@ -240,8 +240,8 @@ Sam program, w wydaniu z GitHuba z domyślnymi ustawieniami, łączy się przez 
 
 - **GitHubem** (github.com i serwer, z którego GitHub podaje pliki wydań), żeby sprawdzić, czy jest nowe wydanie (co minutę, co 15 minut przy oknie
   zminimalizowanym lub w zasobniku), i je pobrać. Zwykły `cargo build` nie sprawdza nigdy.
-- **errors.jarx.pl**, żeby po panice programu (błędzie wewnętrznym) wysłać jeden krótki raport; domyślnie włączone, wyłączysz w Plik ▸ Ustawienia
-  ([co dokładnie zawiera](#raporty-o-awariach)).
+- **Bez raportów o awariach** w kompilacjach z tego repozytorium: nie mają wbudowanego serwera raportów
+  ([co wysyłają kompilacje autora oryginału](#raporty-o-awariach)).
 - **VirusTotal**, tylko gdy klikniesz „Sprawdź w VirusTotal”, z Twoim kluczem API: wysyła SHA-256
   pliku, a sam plik tylko wtedy, gdy zdecydujesz się go wysłać (wysłany plik trafia też do firm
   antywirusowych).
@@ -255,6 +255,10 @@ w `%TEMP%`, które program przy kolejnym uruchomieniu próbuje usunąć, gdy prz
 ani nic ich nie zmieniło.
 
 ## Raporty o awariach
+
+Kompilacje z tego repozytorium nie wysyłają żadnych: serwer raportów jest wbudowany tylko wtedy, gdy
+przy budowaniu ustawiono `RUSTEXPLORER_CRASH_URL` (https) i `RUSTEXPLORER_CRASH_KEY`, a tu nie są, więc w Plik → Ustawienia nie ma
+tego przełącznika. Dalsza część opisuje kompilacje autora oryginału.
 
 Po pierwszej panice w danym uruchomieniu (błąd w Ruście: zwykle program się wtedy wywraca,
 czasem podnosi się i działa dalej) wysyła jeden krótki raport, bez identyfikatora użytkownika ani

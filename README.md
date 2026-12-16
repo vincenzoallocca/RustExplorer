@@ -9,13 +9,13 @@
 **A free file manager for Windows 10 and 11: two panes with tabs, ZIP and 7z you edit like folders,
 a file-name search across every local drive in milliseconds, and a map of what fills your disk.**
 
-<a href="https://github.com/jarx-dev/RustExplorer/releases/latest"><img src="docs/download.svg" width="260" alt="Download the EXE"></a>
+<a href="https://github.com/vincenzoallocca/RustExplorer/releases/latest/download/RustExplorer.exe"><img src="docs/download.svg" width="260" alt="Download the EXE"></a>
 
-<sub>Portable ~19 MB EXE · take `RustExplorer-….exe` under Assets · not code-signed ([first run](#download-and-first-run))</sub>
+<sub>Portable ~19 MB EXE · the button downloads it · not code-signed ([first run](#download-and-first-run))</sub>
 
-[![Latest release](https://img.shields.io/github/v/release/jarx-dev/RustExplorer?label=release&color=1E6FD9)](https://github.com/jarx-dev/RustExplorer/releases/latest)
-[![Release date](https://img.shields.io/github/release-date/jarx-dev/RustExplorer?label=released)](https://github.com/jarx-dev/RustExplorer/releases/latest)
-[![CI](https://github.com/jarx-dev/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/jarx-dev/RustExplorer/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/vincenzoallocca/RustExplorer?label=release&color=1E6FD9)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/vincenzoallocca/RustExplorer?label=released)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
+[![CI](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 
@@ -194,10 +194,10 @@ undone, and commands from the Windows menu are not undone by the program.
 
 ## Download and first run
 
-<a href="https://github.com/jarx-dev/RustExplorer/releases/latest"><img src="docs/download.svg" width="240" alt="Download the EXE"></a>
+<a href="https://github.com/vincenzoallocca/RustExplorer/releases/latest/download/RustExplorer.exe"><img src="docs/download.svg" width="240" alt="Download the EXE"></a>
 
-1. **Download** `RustExplorer-….exe` from the **Assets** list on the
-   [release page](https://github.com/jarx-dev/RustExplorer/releases/latest) (the button opens that page).
+1. **Download** `RustExplorer.exe` with the button above, or from the **Assets** list on the
+   [release page](https://github.com/vincenzoallocca/RustExplorer/releases/latest).
 2. **Run it.** There is nothing to install. Windows SmartScreen may warn about an unknown publisher:
    "More info" → "Run anyway".
 
@@ -206,13 +206,13 @@ attestation, which the [GitHub CLI](https://cli.github.com/) checks (put the pat
 in the quotes):
 
 ```powershell
-gh attestation verify "C:\path\to\RustExplorer.exe" -R jarx-dev/RustExplorer
+gh attestation verify "C:\path\to\RustExplorer.exe" -R vincenzoallocca/RustExplorer
 ```
 
 Settings and tabs are kept in `%APPDATA%\RustExplorer`. New releases are downloaded by the program
 itself, checked against their size and SHA-256, and rolled back if the new version does not start.
 
-Something does not work, or you miss a feature? [Open an issue](https://github.com/jarx-dev/RustExplorer/issues).
+Something does not work, or you miss a feature? [Open an issue](https://github.com/vincenzoallocca/RustExplorer/issues).
 
 ## Performance
 
@@ -239,8 +239,8 @@ The program itself, in a release from GitHub with default settings, connects ove
 
 - **GitHub** (github.com and the host it serves release files from), to check for a new release (every minute, every 15 minutes while minimized or in the tray)
   and download it. A plain `cargo build` never checks.
-- **errors.jarx.pl**, to send one short crash report after the program panics (an internal error); on by default, File ▸ Settings switches it off
-  ([exactly what it contains](#crash-reports)).
+- **No crash reports** from builds of this repository: they have no report server built in
+  ([what the original author's builds send](#crash-reports)).
 - **VirusTotal**, only when you click "Check on VirusTotal", with your own API key: it sends the file's
   SHA-256, and the file only if you choose to upload it (an uploaded file also reaches antivirus
   companies).
@@ -254,6 +254,10 @@ in `%TEMP%`, which a later start tries to delete once RustExplorer has not opene
 changed them for a day.
 
 ## Crash reports
+
+Builds of this repository send none: a crash server is built in only when `RUSTEXPLORER_CRASH_URL` (https) and `RUSTEXPLORER_CRASH_KEY`
+are set at build time, and here they are not, so File → Settings shows no switch for it. The rest of this
+section describes the original author's builds.
 
 After the first panic of a run (a Rust bug: usually the program then crashes, sometimes it
 recovers and goes on), it sends one short report, with no user or installation id, so the bug can be
