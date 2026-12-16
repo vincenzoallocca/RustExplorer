@@ -1094,7 +1094,7 @@ impl App {
             }
             Act::Goto(p) => {
                 // "C:" typed in the address bar is the drive, as in Explorer
-                let p = if p.as_os_str().len() == 2 && rx_core::drive_bit(&p.to_string_lossy()) != 0 { p.join("\\") } else { p };
+                let p = if p.as_os_str().len() == 2 && rx_core::drive_bit(&p.to_string_lossy()) != 0 { PathBuf::from(format!("{}\\", p.display())) } else { p };
                 // the disk is not asked whether the folder is there (a share that does not answer
                 // would hold the window for seconds): one that is not says so in its list
                 if p.is_absolute() || is_pc(&p) {

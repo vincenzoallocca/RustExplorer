@@ -157,7 +157,7 @@ pub fn group(n: u64) -> String {
     let s = n.to_string();
     let mut out = String::new();
     for (k, c) in s.chars().enumerate() {
-        if k > 0 && (s.len() - k) % 3 == 0 {
+        if k > 0 && (s.len() - k).is_multiple_of(3) {
             out.push(sep);
         }
         out.push(c);
@@ -324,6 +324,12 @@ fn short_name(path: &str) -> bool {
 /// how long after the one before.
 pub struct Latest<T>(Mutex<(Option<T>, Option<Instant>, Option<Duration>)>, Condvar);
 
+impl<T> Default for Latest<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl<T> Latest<T> {
     pub fn new() -> Self {
         Latest(Mutex::new((None, None, None)), Condvar::new())
@@ -354,6 +360,12 @@ impl<T> Latest<T> {
 /// from its first tile. The asker drops with `retain` those nobody waits for any more, which is
 /// what brings the tiles on screen first after a jump through a long list.
 pub struct Requests<T>(Mutex<VecDeque<T>>, Condvar);
+
+impl<T> Default for Requests<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl<T> Requests<T> {
     pub fn new() -> Self {

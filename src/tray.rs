@@ -67,6 +67,7 @@ impl App {
     }
 
     /// Hides the window to the tray, or minimizes it when there is no tray to bring it back from.
+    #[allow(clippy::wrong_self_convention)] // "to the tray", a move of the window, not a conversion
     pub(crate) fn to_tray(&mut self, ctx: &egui::Context) {
         if self._tray.is_some() {
             self.hidden = true;
@@ -89,6 +90,13 @@ impl App {
         let mut msgs: Vec<TrayMsg> = self.tray_rx.try_iter().collect();
         if SHOW_REQUESTED.swap(false, AO::SeqCst) {
             msgs.push(TrayMsg::Show);
+        }
+        let opens = std::mem::take(&mut *OPEN_REQUESTED.lock().unwrap());
+        for (folder, select) in opens.iter().filter_map(|r| read_request(r)) {
+            self.run(Act::NewTab(Some(folder)), ctx);
+            if let Some(s) = select {
+                self.tab().asked.then(rx_core::Select { paths: vec![s], rename: false, listed: false });
+            }
         }
         let clicked = !msgs.is_empty();
         for t in msgs {
@@ -219,10 +227,53 @@ pub(crate) fn wake() {
     }
 }
 
+/// A second start of the app (see sys::single_instance): the window comes, and each folder that
+/// start was given opens in a tab of its own.
+pub(crate) fn ask_to_open(requests: Vec<String>) {
+    OPEN_REQUESTED.lock().unwrap().extend(requests);
+    ask_to_show();
+}
+
 /// Set by a second start of the app (see sys::single_instance), which then exits.
 pub(crate) static SHOW_REQUESTED: AtomicBool = AtomicBool::new(false);
+/// What those starts were given, as start_request wrote it.
+pub(crate) static OPEN_REQUESTED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A start's folder and file to select as handed to the running copy: one a line, empty for none.
+pub(crate) fn start_request(folder: Option<&Path>, select: Option<&Path>) -> String {
+    let line = |p: Option<&Path>| p.map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+    if folder.is_none() && select.is_none() {
+        return String::new();
+    }
+    format!("{}\n{}", line(folder), line(select))
+}
+
+/// start_request read back: the folder to open (the selected file's own when none was given)
+/// and the file to select in it.
+pub(crate) fn read_request(text: &str) -> Option<(PathBuf, Option<PathBuf>)> {
+    let mut lines = text.lines().map(|l| Some(l).filter(|l| !l.is_empty()).map(PathBuf::from));
+    let (folder, select) = (lines.next().flatten(), lines.next().flatten());
+    let folder = folder.or_else(|| select.as_ref()?.parent().map(Path::to_path_buf))?;
+    Some((folder, select))
+}
 /// For that start to wake the window, also when it is hidden.
 pub(crate) static APP_CTX: OnceLock<egui::Context> = OnceLock::new();
 
 /// eframe's storage key for the window's place (egui-winit WindowSettings)
 pub(crate) const WINDOW_KEY: &str = "window";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_start_request_reads_back_as_given() {
+        let (dir, file) = (Path::new(r"D:\a b"), Path::new(r"D:\a b\x.txt"));
+        assert_eq!(start_request(None, None), "", "a plain start asks only for the window");
+        assert_eq!(read_request(&start_request(Some(dir), None)), Some((dir.into(), None)));
+        assert_eq!(read_request(&start_request(Some(dir), Some(file))), Some((dir.into(), Some(file.into()))));
+        // only a file to select: its folder opens
+        assert_eq!(read_request(&start_request(None, Some(file))), Some((dir.into(), Some(file.into()))));
+        assert_eq!(read_request(""), None);
+    }
+}

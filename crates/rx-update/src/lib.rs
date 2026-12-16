@@ -256,7 +256,7 @@ fn failed_path(exe: &Path) -> PathBuf {
 /// Starts the background checks; a verified newer EXE, ready to swap in, comes out of the
 /// receiver (once), and `ready` is then called so the app looks there. None when updates are off.
 pub fn start(ready: impl Fn() + Send + 'static) -> Option<Receiver<PathBuf>> {
-    let Some(raw) = std::env::var("RUSTEXPLORER_UPDATE_URL").ok().or(DEFAULT_URL.map(String::from)) else { return None };
+    let raw = std::env::var("RUSTEXPLORER_UPDATE_URL").ok().or(DEFAULT_URL.map(String::from))?;
     // the swap and rollback need a *.exe name
     let exe_named = std::env::current_exe().is_ok_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")));
     if raw.trim().eq_ignore_ascii_case("off") || !cfg!(windows) || !PUBLISHED || !exe_named {

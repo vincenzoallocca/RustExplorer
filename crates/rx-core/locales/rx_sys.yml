@@ -30,6 +30,12 @@ rx_sys.no_memory:
 rx_sys.registry:
   en: "Registry: %{e}"
   pl: "rejestr: %{e}"
+rx_sys.handler_value_kind:
+  en: not a text value, so it could not be put back as it was; nothing was changed
+  pl: to nie jest wartość tekstowa, więc nie dałoby się jej przywrócić; nic nie zmieniono
+rx_sys.handler_backup_damaged:
+  en: the saved state of the folder keys is damaged; nothing was changed
+  pl: zapisany stan kluczy folderów jest uszkodzony; nic nie zmieniono
 rx_sys.credentials:
   en: "Credential Manager: %{e}"
   pl: "Menedżer poświadczeń: %{e}"

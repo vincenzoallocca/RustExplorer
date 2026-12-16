@@ -4,6 +4,7 @@ use super::*;
 
 impl App {
     /// One row; `open`: it shows folders below it (the arrow points down). Returns `open`.
+    #[allow(clippy::too_many_arguments)] // what one row of the tree is; a struct for it would be built per call
     pub(crate) fn tree_row(&mut self, ui: &mut Ui, id: &Path, label: &str, kind: Kind, depth: usize, expandable: bool, target: Option<&Path>, bookmark: bool, open: bool) -> bool {
         let h = 28.0;
         let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::CLICK);
@@ -89,6 +90,7 @@ impl App {
     /// the next folder of it and a "… jeszcze N folderów" row, so the tree is just the path being
     /// worked in (the owner wants it minimal); that row, its arrow, → or Widok ▸ Pełne drzewo
     /// folderów show all its folders.
+    #[allow(clippy::too_many_arguments)] // as tree_row, whose arguments it passes on
     pub(crate) fn tree_dir(&mut self, ui: &mut Ui, path: &Path, label: &str, kind: Kind, depth: usize, bookmark: bool, way: bool) {
         let here = self.tabs[self.cur].path.clone();
         let on_way = way && here != path && here.starts_with(path);

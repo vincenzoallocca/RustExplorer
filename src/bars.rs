@@ -137,6 +137,17 @@ impl App {
                             self.msg = Some(t!("bars.file.autostart_error", error = e));
                         }
                     }
+                    // folders and drives opened anywhere come to this EXE (sys::handler); what the keys
+                    // held before is kept and put back when it is unticked
+                    if let (Some(exe), Some(backup)) = (std::env::current_exe().ok(), sys::handler::backup_file()) {
+                        let on = sys::handler::is_on(&exe);
+                        if check_entry(ui, ic::CHECK, on, &t!("bars.file.folder_handler", app = APP_NAME), "").on_hover_text(t!("bars.file.folder_handler_tip")).clicked() {
+                            let r = if on { sys::handler::restore(&backup) } else { sys::handler::enable(&exe, &backup) };
+                            if let Err(e) = r {
+                                self.msg = Some(t!("bars.file.folder_handler_error", app = APP_NAME, error = e));
+                            }
+                        }
+                    }
                     let on = update::crash_report::enabled();
                     if check_entry(ui, ic::CHECK, on, t!("bars.file.crash_reports"), "").on_hover_text(t!("bars.file.crash_reports_tip")).clicked() {
                         update::crash_report::set_enabled(!on);

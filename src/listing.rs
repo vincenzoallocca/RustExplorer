@@ -70,7 +70,7 @@ pub(crate) fn list_dir(root: &Path, flat: bool) -> Result<Vec<Entry>, String> {
                 recent,
                 kind: kind_of(&name, dir),
                 type_name: type_of(&name, dir),
-                size: (!dir).then(|| md.len()),
+                size: (!dir).then_some(md.len()),
                 modified: md.modified().ok(),
                 attrs: md.file_attributes(),
                 name,
@@ -78,7 +78,8 @@ pub(crate) fn list_dir(root: &Path, flat: bool) -> Result<Vec<Entry>, String> {
                 dir,
                 depth: 0,
             });
-            if out.len() >= FLAT_CAP {
+            // the cap is the flat view's (a whole subtree); a folder of its own is listed whole
+            if flat && out.len() >= FLAT_CAP {
                 return Ok(out);
             }
         }
@@ -1049,6 +1050,21 @@ mod tests {
         assert!(opens("lacze") && opens("cel") && !opens("plik.txt"));
         // the junction first, so that nothing is removed through it
         std::fs::remove_dir(dir.join("lacze")).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_folder_past_the_flat_cap_is_listed_whole() {
+        let dir = std::env::temp_dir().join(format!("rx-duzo-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("pod")).unwrap();
+        for i in 0..FLAT_CAP {
+            std::fs::write(dir.join(format!("{i}.txt")), "").unwrap();
+        }
+        std::fs::write(dir.join("pod").join("x.txt"), "").unwrap();
+        // the folder's own items and its subfolder: one past the cap, all of them
+        assert_eq!(list_dir(&dir, false).unwrap().len(), FLAT_CAP + 1);
+        // the flat view still stops at the cap
+        assert_eq!(list_dir(&dir, true).unwrap().len(), FLAT_CAP);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
