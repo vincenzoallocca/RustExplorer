@@ -33,9 +33,6 @@ desktop.ini
 
 # Agents' local files
 TASKS.md
-CLAUDE.local.md
-.claude/settings.local.json
-.claude/worktrees/
 
 # The maintainer's private notes and test scripts, never published
 /local/

@@ -1,5 +1,6 @@
 //! Crash reports: after the first panic of a process, one small anonymous report goes to the
-//! author's own Rustrak server (errors.jarx.pl, Sentry protocol). It holds exactly three facts:
+//! Rustrak server (Sentry protocol) set at build time in `RUSTEXPLORER_CRASH_URL` (https) and
+//! `RUSTEXPLORER_CRASH_KEY`; either unset, none sent. It holds exactly three facts:
 //! - the build number (`rustexplorer@26.1104.2135`: the build time in UTC),
 //! - the Windows version (`10.0.26100`),
 //! - the place of the panic in the source code (`src/main.rs:1234`; for a library's code the
@@ -17,11 +18,19 @@ use std::panic::PanicHookInfo;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-const PROJECT: u32 = 9;
-/// The ingest key is public by design (any Sentry client embeds it); the server limits its rate.
-const KEY: &str = "2e31d321d0d749a2abc9b45397bb3f23";
 const SLUG: &str = "rustexplorer";
 const WAIT: Duration = Duration::from_secs(3);
+/// Where reports go, set when building: `RUSTEXPLORER_CRASH_URL`, an https envelope endpoint such
+/// as `https://errors.example/api/9/envelope/`, and `RUSTEXPLORER_CRASH_KEY`, its ingest key
+/// (public by design: any Sentry client embeds it; the server limits its rate). Either unset, as in
+/// this repository's builds, nothing is ever sent and Settings shows no switch.
+const SERVER: Option<&str> = option_env!("RUSTEXPLORER_CRASH_URL");
+const KEY: Option<&str> = option_env!("RUSTEXPLORER_CRASH_KEY");
+
+/// Whether this build has a server to report to (https only: a report never travels in clear).
+pub fn available() -> bool {
+    SERVER.is_some_and(|s| s.starts_with("https://")) && KEY.is_some_and(|k| !k.is_empty())
+}
 
 /// Off until the app has read the stored setting (see main), so a stored "off" holds from the start.
 static ENABLED: AtomicBool = AtomicBool::new(false);
@@ -39,7 +48,7 @@ pub fn set_enabled(on: bool) {
 /// Called from the app's panic hook. Waits for at most 3 s (also on a DNS that does not answer:
 /// the request runs on a thread of its own) and never panics.
 pub fn report(info: &PanicHookInfo) {
-    if cfg!(debug_assertions) || !enabled() || SENT.swap(true, Ordering::Relaxed) {
+    if cfg!(debug_assertions) || !available() || !enabled() || SENT.swap(true, Ordering::Relaxed) {
         return;
     }
     let (file, line) = info.location().map(|l| (l.file(), l.line())).unwrap_or(("unknown", 0));
@@ -56,6 +65,7 @@ pub fn report(info: &PanicHookInfo) {
 }
 
 fn send(version: &str, body: &str) {
+    let (Some(server), Some(key)) = (SERVER, KEY) else { return };
     let Ok(tls) = native_tls::TlsConnector::new() else { return };
     let agent = ureq::AgentBuilder::new()
         .tls_connector(std::sync::Arc::new(tls))
@@ -67,9 +77,9 @@ fn send(version: &str, body: &str) {
         .user_agent(&format!("{SLUG}/{version}"))
         .build();
     let _ = agent
-        .post(&format!("https://errors.jarx.pl/api/{PROJECT}/envelope/"))
+        .post(server)
         .set("Content-Type", "application/x-sentry-envelope")
-        .set("X-Sentry-Auth", &format!("Sentry sentry_version=7, sentry_key={KEY}, sentry_client={SLUG}/{version}"))
+        .set("X-Sentry-Auth", &format!("Sentry sentry_version=7, sentry_key={key}, sentry_client={SLUG}/{version}"))
         .send_string(body);
 }
 
