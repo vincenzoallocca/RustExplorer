@@ -393,3 +393,6 @@ bars.status.indexing:
 bars.status.indexing_tip:
   en: Results come from the previous indexing; new files will appear when it finishes
   pl: Wyniki pochodzą z poprzedniego indeksowania; nowe pliki dojdą po jego zakończeniu
+bars.version:
+  en: "Version: %{v}"
+  pl: "Wersja: %{v}"

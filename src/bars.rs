@@ -412,6 +412,14 @@ impl App {
                 });
                 named(&r, egui::Role::Button, t!("bars.tool.view"));
             }
+            // which build is running, at a glance (the owner asked for it up here), in the room the
+            // toolbar leaves, cut short in a narrow window; the build id on hover. Not selectable: a
+            // selectable label takes drags, and this is where the title bar is grabbed to move the window
+            let (version, build) = update::version();
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(12.0);
+                ui.add(egui::Label::new(RichText::new(t!("bars.version", v = version)).size(12.0).color(pal().dim)).truncate().selectable(false)).on_hover_text(build);
+            });
         });
     }
 
