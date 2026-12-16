@@ -1,5 +1,6 @@
-# Every PR and every merge to main: the same Windows build as a release, and the tests
-# (most of them need Windows, so this is where they run on every change but docs).
+# Every PR and every merge to main: the Windows build (profile ci, the release one without LTO)
+# and the tests (most need Windows, so this is where they run on every change but docs); main
+# also builds `release` as shipped.
 name: CI
 
 on:
@@ -8,8 +9,9 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # on main a docs-only push must not cancel the build of the code pushed before it
+  # a pull request's newer push cancels its older run; on main every push is its own group, as
+  # one group keeps only one pending run and a docs push would drop a code push still waiting
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -48,6 +50,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      # only main saves: a pull request's cache serves that PR alone and would crowd main's out
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
-      - run: cargo test --workspace --release --locked --target x86_64-pc-windows-msvc
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # build and test with the `ci` profile (release minus whole-program LTO: minutes less);
+      # main also builds `release` as shipped, after the merge, where nobody waits on it, and so
+      # its cache holds the `ci` dependencies every pull request starts from
+      - run: cargo build --profile ci --locked --target x86_64-pc-windows-msvc
+      - run: cargo test --workspace --profile ci --locked --target x86_64-pc-windows-msvc
+      - if: ${{ github.event_name == 'push' }}
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
