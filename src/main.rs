@@ -1128,7 +1128,22 @@ fn main() -> eframe::Result {
     // look (a full path that is no flag's value), not asked of the disk: a share that does not
     // answer would hold the window back for seconds; a path that is no folder says so in its list
     let valued = ["--screenshot", "--select", "--save-icon", "--find", "--search", "--filter", "--click-type", "--type", "--theme", "--size", "--lang", "--pin", "--split-to"];
-    let given = (1..args.len()).filter(|&i| !valued.contains(&args[i - 1].as_str())).map(|i| PathBuf::from(&args[i])).find(|p| p.is_absolute() || is_pc(p));
+    let places: Vec<&str> = (1..args.len()).filter(|&i| !valued.contains(&args[i - 1].as_str())).map(|i| args[i].as_str()).collect();
+    // a place only Explorer opens (Recycle Bin, Control Panel, shell:…) goes on to it: as the
+    // folder handler this app gets only folders on disk, so only a hand-made start brings one
+    use sys::handler::Target;
+    // the app's own name for This PC first: the shell's rules would hand "::pc" to Explorer
+    let target = |a: &str| if is_pc(Path::new(a)) { Target::ThisPc } else { sys::handler::start_target(a) };
+    let first = places.iter().map(|a| target(a)).find(|t| *t != Target::Other);
+    if let Some(Target::Explorer(a)) = &first {
+        let _ = std::process::Command::new("explorer.exe").arg(a).spawn();
+        return Ok(());
+    }
+    let given = match first {
+        Some(Target::Folder(p)) => Some(p),
+        Some(Target::ThisPc) => Some(PathBuf::from(PC)),
+        _ => None,
+    };
     let explicit = given.is_some() || select.is_some();
     // none: Documents, asked for only once no saved tab has taken its place (see below)
     let start = given.or_else(|| select.as_ref().and_then(|s| s.parent()).map(Path::to_path_buf));
@@ -1142,10 +1157,10 @@ fn main() -> eframe::Result {
         return Ok(());
     }
     if shot.is_none() {
-        // starting the app again brings back the running one, also from the tray (an updated
-        // build gets here only after finish_pending_update has seen its predecessor exit).
-        // shortcut: a folder given to the second start is dropped, pass it on if the app becomes a folder handler
-        let woke = sys::single_instance(ask_to_show);
+        // starting the app again brings back the running one, also from the tray, and opens there
+        // the folder this start was given (an updated build gets here only after
+        // finish_pending_update has seen its predecessor exit)
+        let woke = sys::single_instance(&tray::start_request(start.as_deref().filter(|_| explicit), select.as_deref()), tray::ask_to_open);
         if !woke {
             // a freshly installed build beaten to it by a start made during the swap: the copy
             // running is this same new EXE, so the update counts as started (no rollback)
@@ -1196,7 +1211,7 @@ fn main() -> eframe::Result {
             // run's (its throw-away layout has none, so English)
             let lang = args.iter().position(|a| a == "--lang").and_then(|i| args.get(i + 1)).and_then(|v| rx_core::i18n::Lang::from_code(v));
             rx_core::i18n::set_lang(lang.unwrap_or_else(|| rx_core::i18n::lang_of_layout(layout.as_deref())));
-            let mut app = App::new(&cc.egui_ctx, start.unwrap_or_default(), shot, chan.lock().unwrap().take());
+            let mut app = App::new(&cc.egui_ctx, start.clone().unwrap_or_default(), shot, chan.lock().unwrap().take());
             app.last_window = cc.storage.and_then(|s| s.get_string(WINDOW_KEY)).filter(|w| !w.contains("-32000"));
             // restarted by an update while minimized or in the tray: the window goes there before
             // its first frame, with its icons, so nothing flashes (eframe would show it normally first)
@@ -1257,7 +1272,15 @@ fn main() -> eframe::Result {
                 cc.egui_ctx.set_theme(app.theme);
             }
             if let Some(text) = layout {
-                app.restore(&cc.egui_ctx, &text, explicit);
+                // a folder given (a double click as the folder handler) comes next to the saved tabs,
+                // as it does in the running copy (tray::ask_to_open); a test run's start is its only tab
+                app.restore(&cc.egui_ctx, &text, is_shot);
+                if let Some(s) = start.as_ref().filter(|_| explicit && !is_shot) {
+                    match app.tabs.iter().position(|t| t.path == *s) {
+                        Some(i) => app.cur = i,
+                        None => app.run(Act::NewTab(Some(s.clone())), &cc.egui_ctx),
+                    }
+                }
             }
             // not on every start: the shell checks that Documents is there, slow on a share that does not answer
             if app.tabs[0].path.as_os_str().is_empty() {

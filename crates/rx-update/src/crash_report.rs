@@ -5,6 +5,7 @@
 //! - the place of the panic in the source code (`src/main.rs:1234`; for a library's code the
 //!   path is cut to `ureq-2.12.1/src/pool.rs`, else to the file name alone, so no folder of the
 //!   building machine goes out).
+//!
 //! The request also carries the app's name and that version (User-Agent, X-Sentry-Auth) and the
 //! project's public key. Never sent: the panic's message (it can hold a file name or text), file
 //! names or paths of the user, the computer's or user's name, settings, logs, environment, any id

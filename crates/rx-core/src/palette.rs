@@ -152,6 +152,7 @@ mod tests {
 
     /// Every text colour against each background it is drawn on, as the window uses them.
     #[test]
+    #[allow(clippy::type_complexity)] // a table written out once, read just below
     fn text_contrast_at_least_4_5() {
         for (name, p) in [("jasny", LIGHT), ("ciemny", DARK)] {
             let pairs: [(&str, [u8; 3], &[(&str, [u8; 3])]); 11] = [

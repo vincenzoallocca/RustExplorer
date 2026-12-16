@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 pub mod bin;
 pub mod caption;
 pub mod clip;
+pub mod handler;
 pub mod menu;
 pub mod note;
 pub mod watch;
@@ -654,14 +655,16 @@ pub fn shell_thumbnail(path: &Path, size: i32, thumb_only: bool) -> Option<(usiz
             let _ = DeleteObject(obj);
             return None;
         }
-        let mut bi = BITMAPINFO::default();
-        bi.bmiHeader = BITMAPINFOHEADER {
-            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-            biWidth: w,
-            biHeight: -h,
-            biPlanes: 1,
-            biBitCount: 32,
-            biCompression: BI_RGB.0,
+        let mut bi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut buf = vec![0u8; (w * h * 4) as usize];
@@ -1094,9 +1097,10 @@ pub fn bring_to_front(hwnd: isize) {
 
 /// One running copy per installation (per EXE path) and user session, through a named event. Returns true when this process is
 /// that copy: `on_show` then runs (on a thread of its own) each time a later start asks for the
-/// window. Returns false when a copy already runs: it has been asked to show itself and allowed
-/// to take the foreground, so this process should end.
-pub fn single_instance(on_show: impl Fn() + Send + 'static) -> bool {
+/// window, with the requests those starts left (`request`, unless empty; oldest first, none lost
+/// when starts come together). Returns false when a copy already runs: it has been given
+/// `request`, asked to show itself and allowed to take the foreground, so this process should end.
+pub fn single_instance(request: &str, on_show: impl Fn(Vec<String>) + Send + 'static) -> bool {
     use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, WAIT_OBJECT_0};
     use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForSingleObject, INFINITE};
     use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
@@ -1104,22 +1108,80 @@ pub fn single_instance(on_show: impl Fn() + Send + 'static) -> bool {
         // no event (should not happen): run as before, as a copy of its own
         // per EXE path, so a test copy elsewhere runs beside the installed one
         let exe = std::env::current_exe().map(|p| p.to_string_lossy().to_lowercase().replace('\\', "/")).unwrap_or_default();
+        let mailbox = mailbox_of(&exe);
+        let born = now_nanos();
         let Ok(h) = CreateEventW(None, false, false, &HSTRING::from(format!("Local\\RustExplorer.show:{exe}"))) else { return true };
         if GetLastError() == ERROR_ALREADY_EXISTS {
+            // left before the event is set, so the wake it causes finds it
+            if !request.is_empty() {
+                let _ = post_request(&mailbox, request);
+            }
             let _ = AllowSetForegroundWindow(ASFW_ANY);
             let _ = SetEvent(h);
             let _ = CloseHandle(h);
             return false;
         }
+        // requests left long ago, for a copy that ended without reading them, are not this run's;
+        // recent ones are: a folder opened while the copy before was quitting, or since the event
+        // above exists
+        drop_requests_before(&mailbox, born.saturating_sub(RECENT_REQUEST.as_nanos()));
         // the handle stays open for the process's life: it is what makes this the running copy
         let raw = h.0 as usize;
         std::thread::spawn(move || {
+            let left = take_requests(&mailbox);
+            if !left.is_empty() {
+                on_show(left);
+            }
             while WaitForSingleObject(HANDLE(raw as *mut _), INFINITE) == WAIT_OBJECT_0 {
-                on_show();
+                on_show(take_requests(&mailbox));
             }
         });
         true
     }
+}
+
+/// How old a request left in the mailbox may be and still be opened by a copy that starts.
+const RECENT_REQUEST: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Where later starts of the EXE at `exe` leave their requests for the running copy. FNV-1a, not
+/// std's hasher, whose output may change between Rust releases: an updated build and the one
+/// before it must find the same place.
+fn mailbox_of(exe: &str) -> PathBuf {
+    let h = exe.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
+    std::env::temp_dir().join(format!("RustExplorer.open-{h:016x}"))
+}
+
+/// Leaves `text` in `dir` as a file of its own, whole: written under a temporary name, then
+/// renamed, so a reader never sees half of it. The name starts with the time, for the order.
+fn post_request(dir: &Path, text: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let name = format!("{:024}-{}", now_nanos(), std::process::id());
+    let tmp = dir.join(format!("{name}.tmp"));
+    std::fs::write(&tmp, text)?;
+    std::fs::rename(&tmp, dir.join(format!("{name}.req")))
+}
+
+fn now_nanos() -> u128 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos())
+}
+
+/// Removes the requests in `dir` left before `nanos` (post_request's names start with their time).
+fn drop_requests_before(dir: &Path, nanos: u128) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if name.split('-').next().and_then(|t| t.parse::<u128>().ok()).is_some_and(|t| t < nanos) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
+/// The requests waiting in `dir`, oldest first; each is removed as it is taken.
+fn take_requests(dir: &Path) -> Vec<String> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "req")).collect();
+    files.sort();
+    // removed only once read (a file held a moment by an antivirus waits for the next wake), and
+    // taken only once removed (else it would open again at every wake)
+    files.into_iter().filter_map(|p| std::fs::read_to_string(&p).ok().filter(|_| std::fs::remove_file(&p).is_ok())).collect()
 }
 
 #[cfg(test)]
@@ -1325,6 +1387,32 @@ mod tests {
         assert_eq!(old, undo);
 
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn requests_from_later_starts_come_whole_in_order_and_once() {
+        let dir = std::env::temp_dir().join(format!("rx-mailbox-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(take_requests(&dir).is_empty(), "no mailbox yet: nothing, no error");
+        for r in ["C:\\a\n", "D:\\b c\nD:\\b c\\x.txt", "E:\\"] {
+            post_request(&dir, r).unwrap();
+        }
+        // half-written: never taken
+        std::fs::write(dir.join("0.tmp"), "half").unwrap();
+        assert_eq!(take_requests(&dir), ["C:\\a\n", "D:\\b c\nD:\\b c\\x.txt", "E:\\"]);
+        assert!(take_requests(&dir).is_empty(), "each request is taken once");
+        // a new running copy drops what was left before it began, not what came since
+        post_request(&dir, "old").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(2));
+        let born = now_nanos();
+        post_request(&dir, "new").unwrap();
+        drop_requests_before(&dir, born);
+        assert_eq!(take_requests(&dir), ["new"]);
+        // two mailboxes: one per EXE path
+        assert_ne!(mailbox_of("c:/a/rust-explorer.exe"), mailbox_of("c:/b/rust-explorer.exe"));
+        // the same place for every build: FNV-1a of the path, fixed
+        assert!(mailbox_of("a").ends_with("RustExplorer.open-af63dc4c8601ec8c"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

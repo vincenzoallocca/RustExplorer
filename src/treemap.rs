@@ -93,7 +93,7 @@ fn lay(ix: &rx_core::index::Index, d: &SpaceData, top: &[u32], r: Rect, out: &mu
     let mut queue = std::collections::VecDeque::from([(top, r, 0u8)]);
     while let Some((ids, r, depth)) = queue.pop_front() {
         let mut items: Vec<(u32, u64)> = ids.iter().filter(|k| !d.gone.contains(k)).map(|&k| (k, d.totals[k as usize])).filter(|x| x.1 > 0).collect();
-        items.sort_unstable_by(|a, b| b.1.cmp(&a.1));
+        items.sort_unstable_by_key(|x| std::cmp::Reverse(x.1));
         let sizes: Vec<u64> = items.iter().map(|x| x.1).collect();
         for (&(id, _), q) in items.iter().zip(squarify(&sizes, [r.min.x, r.min.y, r.width(), r.height()])) {
             if out.len() >= MAX_TILES {
