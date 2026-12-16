@@ -247,30 +247,30 @@ impl App {
         let Some((text, then, had)) = &mut self.ask_vt_key else { return };
         let had = *had;
         let (mut save, mut remove, mut cancel) = (false, false, false);
-        let r = egui::Modal::new(egui::Id::unique("klucz_virustotal")).show(ctx, |ui| {
-            ui.set_width(420.0);
-            ui.label(RichText::new(t!("scan.key.title")).heading());
-            ui.add_space(6.0);
-            ui.add(egui::Label::new(t!("scan.key.info")).wrap());
-            ui.add_space(4.0);
-            ui.add(egui::Label::new(RichText::new(t!("scan.key.limit")).color(pal().dim)).wrap());
-            if ui.link(t!("scan.key.page")).clicked() {
-                sys::open(Path::new(KEY_PAGE));
-            }
-            ui.add_space(8.0);
-            let hint = if had { t!("scan.key.hint_new") } else { t!("scan.key.hint") };
-            let e = ui.add(egui::TextEdit::singleline(text).password(true).hint_text(hint).desired_width(f32::INFINITY));
-            if !e.has_focus() && !e.lost_focus() {
-                e.request_focus();
-            }
-            save = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-            ui.add_space(12.0);
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                let plain = |t| egui::Button::new(t).min_size(vec2(96.0, 32.0)).fill(pal().field).stroke(Stroke::new(1.0, pal().line));
-                cancel = ui.add(plain(t!("common.cancel"))).clicked();
-                save |= ui.add(plain(t!("scan.key.save"))).clicked();
+        let r = egui::Modal::new(egui::Id::unique("klucz_virustotal")).frame(dialog_frame()).show(ctx, |ui| {
+            ui.set_width(460.0);
+            dialog_body(ui, |ui| {
+                ui.label(RichText::new(t!("scan.key.title")).heading());
+                ui.add_space(6.0);
+                ui.add(egui::Label::new(t!("scan.key.info")).wrap());
+                ui.add_space(4.0);
+                ui.add(egui::Label::new(RichText::new(t!("scan.key.limit")).color(pal().dim)).wrap());
+                if ui.link(t!("scan.key.page")).clicked() {
+                    sys::open(Path::new(KEY_PAGE));
+                }
+                ui.add_space(8.0);
+                let hint = if had { t!("scan.key.hint_new") } else { t!("scan.key.hint") };
+                let e = ui.add(egui::TextEdit::singleline(text).password(true).hint_text(hint).desired_width(f32::INFINITY));
+                if !e.has_focus() && !e.lost_focus() {
+                    e.request_focus();
+                }
+                save = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+            });
+            dialog_foot(ui, |ui| {
+                cancel = ui.add(dialog_button(t!("common.cancel"), false)).clicked();
+                save |= ui.add(dialog_button(t!("scan.key.save"), true)).clicked();
                 if had {
-                    remove = ui.add(plain(t!("scan.key.remove"))).clicked();
+                    remove = ui.add(dialog_button(t!("scan.key.remove"), false)).clicked();
                 }
             });
         });

@@ -567,7 +567,7 @@ impl App {
                     self.tabs[self.cur].dirty = true;
                 }
                 // Everything-like search of every local drive; the index is read only while it is on
-                let ab = egui::Button::new(icon(ic::DRIVE, 16.0).color(if all { pal().accent } else { pal().text })).min_size(vec2(32.0, 32.0)).selected(all);
+                let ab = egui::Button::new(icon(ic::SEARCH_ALL, 16.0).color(if all { pal().accent } else { pal().text })).min_size(vec2(32.0, 32.0)).selected(all);
                 let ar = ui.add(ab);
                 ar.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ar.enabled(), all, t!("bars.search.everywhere")));
                 let atip = if all { t!("bars.search.everywhere_off_tip") } else { t!("bars.search.everywhere_tip") };

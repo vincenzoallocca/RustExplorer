@@ -91,6 +91,7 @@ pub(crate) fn list(arc: &Path, inner: &str) -> Result<Vec<Entry>, String> {
                 type_name: type_of(&name, e.dir),
                 size: Some(e.size),
                 modified: e.modified,
+                added: None,
                 attrs: 0,
                 path: path_of(arc, &e.name),
                 name,
@@ -302,11 +303,9 @@ impl App {
         let differ = a.protect && a.pw != a.pw2;
         let ok = !bad && !differ && !(a.protect && a.pw.is_empty());
         let (mut go, mut cancel, mut enter) = (false, false, false);
-        let shadow = egui::Shadow { offset: [0, 8], blur: 32, spread: 0, color: Color32::from_black_alpha(if dark() { 110 } else { 50 }) };
-        let frame = egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(8.0)).shadow(shadow);
-        let r = egui::Modal::new(egui::Id::unique("spakuj")).frame(frame).show(ctx, |ui| {
+        let r = egui::Modal::new(egui::Id::unique("spakuj")).frame(dialog_frame()).show(ctx, |ui| {
             ui.set_width(520.0);
-            egui::Frame::new().inner_margin(Margin { left: 24, right: 24, top: 24, bottom: 20 }).show(ui, |ui| {
+            dialog_body(ui, |ui| {
                 ui.horizontal(|ui| {
                     let (tile, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
                     ui.painter().rect_filled(tile, cr(8.0), pal().accent.gamma_multiply(0.14));
@@ -415,18 +414,9 @@ impl App {
                     }
                 }
             });
-            // the footer band with the buttons, as a ContentDialog's
-            let foot = CornerRadius { nw: 0, ne: 0, sw: 8, se: 8 };
-            egui::Frame::new().fill(pal().bar).corner_radius(foot).inner_margin(Margin::symmetric(24, 18)).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    let size = vec2(120.0, 32.0);
-                    let plain = egui::Button::new(t!("common.cancel")).min_size(size).fill(pal().field).stroke(Stroke::new(1.0, pal().line));
-                    cancel = ui.add(plain).clicked();
-                    let main = egui::Button::new(RichText::new(t!("main.pack.go")).color(pal().on_accent)).min_size(size).fill(pal().accent);
-                    go |= ui.add_enabled(ok, main).clicked();
-                });
+            dialog_foot(ui, |ui| {
+                cancel = ui.add(dialog_button(t!("common.cancel"), false)).clicked();
+                go |= ui.add_enabled(ok, dialog_button(t!("main.pack.go"), true)).clicked();
             });
             go |= enter && ok && ui.input(|i| i.key_pressed(Key::Enter));
         });

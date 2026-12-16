@@ -332,11 +332,15 @@ impl App {
             }
             let when = fmt_time(e.modified);
             let rel = ago(e.modified);
-            if rel.is_some() {
+            if rel.is_some() || ago(e.added).is_some() {
                 // the list may not repaint (Miniatury, recent rows scrolled away), so the preview asks too
                 ui.ctx().request_repaint_after(std::time::Duration::from_secs(60));
             }
             rows.push((t!("preview.modified"), rel.map_or(when.clone(), |a| format!("{when}\n{a}"))));
+            // a copy keeps its old date: when it came is what made it green
+            if let Some(a) = ago(e.added) {
+                rows.push((t!("preview.added"), format!("{}\n{a}", fmt_time(e.added))));
+            }
             let attrs = attr_words(e.attrs);
             if !attrs.is_empty() {
                 rows.push((t!("preview.attributes"), attrs));

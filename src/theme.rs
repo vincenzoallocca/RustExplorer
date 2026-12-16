@@ -33,6 +33,8 @@ pub(crate) mod ic {
     /// Globe, for Ustawienia ▸ Language / Język
     pub const GLOBE: &str = "\u{E774}";
     pub const DRIVE: &str = "\u{EDA2}";
+    /// a magnifier over an app grid, for "Szukaj wszędzie": the drive glyph read as a bare box at 16 px
+    pub const SEARCH_ALL: &str = "\u{E773}";
     pub const CHECK: &str = "\u{E73E}";
     pub const BULLET: &str = "\u{E915}";
     pub const LINK: &str = "\u{E71B}";
@@ -677,6 +679,36 @@ pub(crate) fn menu_entry(ui: &mut Ui, glyph: &str, label: &str, key: &str) -> Re
 /// A 32px text field with a hairline border (Windows 11 TextBox).
 pub(crate) fn field_frame() -> egui::Frame {
     egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(4.0)).inner_margin(Margin::symmetric(10, 5))
+}
+
+/// A Windows 11 ContentDialog, which every modal shares: this frame, its content in
+/// dialog_body() and the buttons in dialog_foot().
+pub(crate) fn dialog_frame() -> egui::Frame {
+    let shadow = egui::Shadow { offset: [0, 8], blur: 32, spread: 0, color: Color32::from_black_alpha(if dark() { 110 } else { 50 }) };
+    egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(8.0)).shadow(shadow)
+}
+
+pub(crate) fn dialog_body<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new().inner_margin(Margin { left: 24, right: 24, top: 24, bottom: 20 }).show(ui, add).inner
+}
+
+/// The footer band; `add` lays the buttons from the right: Anuluj first, then the main one.
+pub(crate) fn dialog_foot(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    let foot = CornerRadius { nw: 0, ne: 0, sw: 8, se: 8 };
+    egui::Frame::new().fill(pal().bar).corner_radius(foot).inner_margin(Margin::symmetric(24, 18)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            add(ui);
+        });
+    });
+}
+
+/// A dialog's button: the accent one says what the dialog is for, the others are plain.
+pub(crate) fn dialog_button(text: impl Into<String>, main: bool) -> egui::Button<'static> {
+    let text = text.into();
+    let b = if main { egui::Button::new(RichText::new(text).color(pal().on_accent)).fill(pal().accent) } else { egui::Button::new(text).fill(pal().field).stroke(Stroke::new(1.0, pal().line)) };
+    b.min_size(vec2(120.0, 32.0))
 }
 
 /// A full-width TextBox: field_frame() with the accent line under it while typing, and `trail`
