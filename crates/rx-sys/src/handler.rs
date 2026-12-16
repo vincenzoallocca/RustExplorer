@@ -1,15 +1,32 @@
 //! RustExplorer as the program that opens folders: the current user's "open" of Directory (a
-//! folder on disk) and Drive. Folder, the class the virtual places share (Control Panel, Recycle
-//! Bin, This PC), stays Explorer's, so those open as before and nothing loops back to Explorer.
-//! Windows names "none" Directory's and Drive's default verb, which hands a double click on to
-//! Folder's "open": the user's default verb is set to "open" as well, or the command is never asked.
+//! folder on disk) and Drive, and Win+E. Folder, the class the virtual places share (Control
+//! Panel, Recycle Bin, This PC), stays Explorer's, so those open as before and nothing loops back
+//! to Explorer. Windows names "none" Directory's and Drive's default verb, which hands a double
+//! click on to Folder's "open": the user's default verb is set to "open" as well, or the command
+//! is never asked. Win+E runs the Home folder's ({52205fd8-…}) OpenNewWindow, a COM verb: an
+//! empty DelegateExecute of the user's hides it, so the command runs instead (its "open", used
+//! inside Explorer, is left alone: Win+E alone was measured to need only this one).
 //! What the keys held first is kept in a file and put back exactly by restore.
 
 use std::path::{Path, PathBuf};
 
-/// The classes written under HKCU, each with its keys down to the command key.
-const CLASSES: [&str; 2] = [r"Software\Classes\Directory", r"Software\Classes\Drive"];
-const BELOW: [&str; 4] = ["", r"\shell", r"\shell\open", r"\shell\open\command"];
+/// One verb written under HKCU.
+pub struct Entry {
+    /// the class's key; the verb is `<base>\shell\<verb>\command`
+    pub base: &'static str,
+    pub verb: &'static str,
+    /// whether the class's default verb is made this one (see the top)
+    pub default_verb: bool,
+    /// whether the command is given the folder (%1)
+    pub with_folder: bool,
+}
+
+const HOME: &str = r"Software\Classes\CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
+pub const ENTRIES: [Entry; 3] = [
+    Entry { base: r"Software\Classes\Directory", verb: "open", default_verb: true, with_folder: true },
+    Entry { base: r"Software\Classes\Drive", verb: "open", default_verb: true, with_folder: true },
+    Entry { base: HOME, verb: "OpenNewWindow", default_verb: false, with_folder: false },
+];
 /// The value that, when set, the shell runs instead of the command (a COM verb)
 const DELEGATE: &str = "DelegateExecute";
 /// This PC as the shell names it
@@ -45,9 +62,9 @@ pub fn start_target(arg: &str) -> Target {
     if p.is_absolute() { Target::Folder(p) } else { Target::Other }
 }
 
-/// The command the keys get: this EXE with the folder.
-pub fn command(exe: &Path) -> String {
-    format!("\"{}\" \"%1\"", exe.display())
+/// The command an entry gets: this EXE, with the folder where the entry has one.
+pub fn command(exe: &Path, e: &Entry) -> String {
+    if e.with_folder { format!("\"{}\" \"%1\"", exe.display()) } else { format!("\"{}\"", exe.display()) }
 }
 
 /// A registry string value: its type (REG_SZ 1, REG_EXPAND_SZ 2) and text.
@@ -57,20 +74,25 @@ pub struct Value {
     pub data: String,
 }
 
-/// One class's keys as they were before the handler was set.
+fn sz(s: &str) -> Value {
+    Value { kind: 1, data: s.into() }
+}
+
+/// One entry's keys as they were before the handler was set.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Before {
-    pub class: String,
-    /// how many of the nested keys (class, shell, open, command) existed: always the first ones
+    /// which of ENTRIES
+    pub entry: usize,
+    /// how many of the nested keys (base, shell, verb, command) existed: always the first ones
     pub existing: usize,
     /// the shell key's default value (the default verb), when that key existed
-    pub verb: Option<Value>,
+    pub shell_default: Option<Value>,
     /// the command key's own values, when it existed
     pub default: Option<Value>,
     pub delegate: Option<Value>,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum Op {
     /// key, value name (None: the key's default value), value
     Set(String, Option<&'static str>, Value),
@@ -79,60 +101,56 @@ pub enum Op {
     DeleteKey(String),
 }
 
-fn key(class: &str, level: usize) -> String {
-    format!("{class}{}", BELOW[level])
+/// The entry's keys from the class down: base, shell, verb, command.
+fn keys(e: &Entry) -> [String; 4] {
+    let shell = format!(r"{}\shell", e.base);
+    let verb = format!(r"{shell}\{}", e.verb);
+    [e.base.into(), shell, verb.clone(), format!(r"{verb}\command")]
 }
 
-fn command_key(class: &str) -> String {
-    key(class, BELOW.len() - 1)
-}
-
-fn shell_key(class: &str) -> String {
-    key(class, 1)
-}
-
-/// What setting the handler does to a class's keys.
-pub fn enable_ops(b: &Before, cmd: &str) -> Vec<Op> {
-    let k = command_key(&b.class);
-    let open = Value { kind: 1, data: "open".into() };
-    let mut ops = vec![Op::Set(k.clone(), None, Value { kind: 1, data: cmd.into() }), Op::Set(shell_key(&b.class), None, open)];
-    // a COM verb of the user's would run instead of the command
-    if b.delegate.is_some() {
-        ops.push(Op::DeleteValue(k, Some(DELEGATE)));
+/// What setting the handler does to an entry's keys: the command, an empty COM verb over the
+/// system's, and the default verb where the entry needs it.
+pub fn enable_ops(b: &Before, exe: &Path) -> Vec<Op> {
+    let e = &ENTRIES[b.entry];
+    let [_, shell, _, cmd] = keys(e);
+    let mut ops = vec![Op::Set(cmd.clone(), None, sz(&command(exe, e))), Op::Set(cmd, Some(DELEGATE), sz(""))];
+    if e.default_verb {
+        ops.push(Op::Set(shell, None, sz(e.verb)));
     }
     ops
 }
 
-/// What puts a class's keys back as `b` found them: its values if the command key was there,
-/// else the keys made for it, deepest first.
-pub fn restore_ops(b: &Before) -> Vec<Op> {
-    let k = command_key(&b.class);
-    let mut ops = if b.existing == BELOW.len() {
-        let mut ops = vec![match &b.default {
-            Some(v) => Op::Set(k.clone(), None, v.clone()),
-            None => Op::DeleteValue(k.clone(), None),
-        }];
-        if let Some(v) = &b.delegate {
-            ops.push(Op::Set(k, Some(DELEGATE), v.clone()));
-        }
-        ops
-    } else {
-        (b.existing..BELOW.len()).rev().map(|l| Op::DeleteKey(key(&b.class, l))).collect()
+/// What puts every entry's keys back as `all` found them: the values of keys that were there,
+/// then the keys made, each once and deepest first (entries share their upper keys).
+pub fn restore_ops(all: &[Before]) -> Vec<Op> {
+    let back = |k: &str, n: Option<&'static str>, v: &Option<Value>| match v {
+        Some(v) => Op::Set(k.into(), n, v.clone()),
+        None => Op::DeleteValue(k.into(), n),
     };
-    // the shell key, when it was there, gets its default verb back (one made goes with it above)
-    if b.existing > 1 {
-        ops.push(match &b.verb {
-            Some(v) => Op::Set(shell_key(&b.class), None, v.clone()),
-            None => Op::DeleteValue(shell_key(&b.class), None),
-        });
+    let (mut values, mut made) = (vec![], vec![]);
+    for b in all {
+        let e = &ENTRIES[b.entry];
+        let k = keys(e);
+        if b.existing == k.len() {
+            values.push(back(&k[3], None, &b.default));
+            values.push(back(&k[3], Some(DELEGATE), &b.delegate));
+        }
+        // the shell key, when it was there, gets its default verb back
+        if e.default_verb && b.existing > 1 {
+            values.push(back(&k[1], None, &b.shell_default));
+        }
+        made.extend(k[b.existing..].iter().cloned());
     }
-    ops
+    // deepest first; by name within a depth, so a key two entries made sits next to itself
+    made.sort_by(|a, b| b.matches('\\').count().cmp(&a.matches('\\').count()).then(a.cmp(b)));
+    made.dedup();
+    values.into_iter().chain(made.into_iter().map(Op::DeleteKey)).collect()
 }
 
-/// The backup as kept on disk: a block per class.
+/// The backup as kept on disk: a block per entry, named by its verb's key.
 pub fn to_text(all: &[Before]) -> String {
     let val = |name: &str, v: &Option<Value>| v.as_ref().map(|v| format!("{name}={}:{}\n", v.kind, v.data)).unwrap_or_default();
-    all.iter().map(|b| format!("class={}\nexisting={}\n{}{}{}\n", b.class, b.existing, val("verb", &b.verb), val("default", &b.default), val("delegate", &b.delegate))).collect()
+    all.iter().map(|b| format!("entry={}\nexisting={}\n{}{}{}\n", keys(&ENTRIES[b.entry])[2], b.existing, val("shell", &b.shell_default), val("default", &b.default), val("delegate", &b.delegate))).collect()
 }
 
 /// to_text read back; None when the text is not one (a damaged file is never acted on).
@@ -143,23 +161,24 @@ pub fn from_text(text: &str) -> Option<Vec<Before>> {
     };
     let mut out = vec![];
     for block in text.split("\n\n").map(str::trim).filter(|b| !b.is_empty()) {
-        let mut b = Before { class: String::new(), existing: usize::MAX, verb: None, default: None, delegate: None };
+        let mut b = Before { entry: usize::MAX, existing: usize::MAX, shell_default: None, default: None, delegate: None };
         for line in block.lines() {
             match line.split_once('=')? {
-                ("class", c) => b.class = c.into(),
+                // only our own keys are ever touched
+                ("entry", k) => b.entry = ENTRIES.iter().position(|e| keys(e)[2] == k)?,
                 ("existing", n) => b.existing = n.parse().ok()?,
-                ("verb", v) => b.verb = Some(val(v)?),
+                ("shell", v) => b.shell_default = Some(val(v)?),
                 ("default", v) => b.default = Some(val(v)?),
                 ("delegate", v) => b.delegate = Some(val(v)?),
                 _ => return None,
             }
         }
-        if !CLASSES.contains(&b.class.as_str()) || b.existing > BELOW.len() {
+        if b.entry != out.len() || b.existing > 4 {
             return None;
         }
         out.push(b);
     }
-    (out.len() == CLASSES.len()).then_some(out)
+    (out.len() == ENTRIES.len()).then_some(out)
 }
 
 /// Where the keys' first state is kept while the handler is set.
@@ -204,12 +223,12 @@ mod reg {
         Ok(Some(Value { kind: kind.0, data }))
     }
 
-    pub(super) fn read(class: &str) -> Result<Before, String> {
-        let existing = (0..BELOW.len()).take_while(|&l| exists(&key(class, l))).count();
-        let k = command_key(class);
-        let there = existing == BELOW.len();
-        let verb = if existing > 1 { get(&shell_key(class), None)? } else { None };
-        Ok(Before { class: class.into(), existing, verb, default: if there { get(&k, None)? } else { None }, delegate: if there { get(&k, Some(DELEGATE))? } else { None } })
+    pub(super) fn read(entry: usize) -> Result<Before, String> {
+        let k = keys(&ENTRIES[entry]);
+        let existing = k.iter().take_while(|k| exists(k)).count();
+        let there = existing == k.len();
+        let shell_default = if existing > 1 { get(&k[1], None)? } else { None };
+        Ok(Before { entry, existing, shell_default, default: if there { get(&k[3], None)? } else { None }, delegate: if there { get(&k[3], Some(DELEGATE))? } else { None } })
     }
 
     pub(super) fn apply(ops: &[Op]) -> Result<(), String> {
@@ -221,10 +240,7 @@ mod reg {
                 }
                 Op::DeleteValue(k, n) => unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str()), &name(*n)) },
                 // fails, and stays, when something was put below it since: that is not ours to remove
-                Op::DeleteKey(k) => match unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str())) } {
-                    e if e == ERROR_FILE_NOT_FOUND => continue,
-                    e => e,
-                },
+                Op::DeleteKey(k) => unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(k.as_str())) },
             };
             if r != ERROR_FILE_NOT_FOUND {
                 r.ok().map_err(|e| rx_core::t!("rx_sys.registry", e = e.message()))?;
@@ -240,28 +256,33 @@ mod reg {
     }
 }
 
-/// Folders on disk and drives open in `exe` now.
+/// Folders on disk, drives and Win+E open in `exe` now.
 #[cfg(windows)]
 pub fn is_on(exe: &Path) -> bool {
-    let cmd = command(exe);
-    CLASSES.iter().all(|c| reg::read(c).is_ok_and(|b| b.default.is_some_and(|v| v.data.eq_ignore_ascii_case(&cmd)) && b.delegate.is_none() && b.verb.is_some_and(|v| v.data == "open")))
+    (0..ENTRIES.len()).all(|i| {
+        let e = &ENTRIES[i];
+        reg::read(i).is_ok_and(|b| {
+            b.default.is_some_and(|v| v.data.eq_ignore_ascii_case(&command(exe, e)))
+                && b.delegate.is_some_and(|v| v.data.is_empty())
+                && (!e.default_verb || b.shell_default.is_some_and(|v| v.data == e.verb))
+        })
+    })
 }
 
-/// Makes `exe` open folders on disk and drives. The keys' first state is kept in `backup`
+/// Makes `exe` open folders on disk, drives and Win+E. The keys' first state is kept in `backup`
 /// before anything changes; a backup already there (set before, by any copy) is that first state
 /// and stays.
 #[cfg(windows)]
 pub fn enable(exe: &Path, backup: &Path) -> Result<(), String> {
-    let before = CLASSES.iter().map(|c| reg::read(c)).collect::<Result<Vec<_>, _>>()?;
+    let before = (0..ENTRIES.len()).map(reg::read).collect::<Result<Vec<_>, _>>()?;
     if !backup.exists() {
         if let Some(d) = backup.parent() {
             std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
         }
         std::fs::write(backup, to_text(&before)).map_err(|e| e.to_string())?;
     }
-    let cmd = command(exe);
     for b in &before {
-        reg::apply(&enable_ops(b, &cmd))?;
+        reg::apply(&enable_ops(b, exe))?;
     }
     reg::tell_shell();
     Ok(())
@@ -272,9 +293,7 @@ pub fn enable(exe: &Path, backup: &Path) -> Result<(), String> {
 pub fn restore(backup: &Path) -> Result<(), String> {
     let text = std::fs::read_to_string(backup).map_err(|e| e.to_string())?;
     let before = from_text(&text).ok_or_else(|| rx_core::t!("rx_sys.handler_backup_damaged").to_string())?;
-    for b in &before {
-        reg::apply(&restore_ops(b))?;
-    }
+    reg::apply(&restore_ops(&before))?;
     reg::tell_shell();
     std::fs::remove_file(backup).map_err(|e| e.to_string())
 }
@@ -300,37 +319,57 @@ mod tests {
         assert_eq!(start_target("plik.txt"), Target::Other);
     }
 
-    fn dir_before(existing: usize, default: Option<&str>, delegate: Option<&str>) -> Before {
-        let v = |s: &str| Value { kind: 2, data: s.into() };
-        Before { class: CLASSES[0].into(), existing, verb: None, default: default.map(v), delegate: delegate.map(v) }
+    fn before(entry: usize, existing: usize) -> Before {
+        Before { entry, existing, shell_default: None, default: None, delegate: None }
+    }
+
+    /// As on the test laptop: Directory\shell and Drive\shell there with no default verb, no
+    /// CLSID key of the user's.
+    fn laptop() -> Vec<Before> {
+        vec![before(0, 2), before(1, 2), before(2, 0)]
     }
 
     #[test]
     fn restore_removes_only_the_keys_it_made() {
-        let k = |s: &str| format!(r"Software\Classes\Directory{s}");
-        // nothing of the user's: the keys made go, deepest first; the class key stays when it was there
-        assert_eq!(restore_ops(&dir_before(1, None, None)), [Op::DeleteKey(k(r"\shell\open\command")), Op::DeleteKey(k(r"\shell\open")), Op::DeleteKey(k(r"\shell"))]);
-        assert_eq!(restore_ops(&dir_before(0, None, None)).len(), 4);
-        // as on the test laptop: the shell key there with no default verb; it loses the one set
-        assert_eq!(restore_ops(&dir_before(2, None, None)), [Op::DeleteKey(k(r"\shell\open\command")), Op::DeleteKey(k(r"\shell\open")), Op::DeleteValue(k(r"\shell"), None)]);
-        // a verb of the user's comes back
-        let theirs = Before { verb: Some(Value { kind: 1, data: "xy".into() }), ..dir_before(2, None, None) };
-        assert_eq!(restore_ops(&theirs).last(), Some(&Op::Set(k(r"\shell"), None, Value { kind: 1, data: "xy".into() })));
-        // a command of the user's: its values come back, type included; the keys stay
-        let b = dir_before(4, Some("old.exe %1"), Some("{x}"));
-        assert_eq!(restore_ops(&b)[..2], [Op::Set(k(r"\shell\open\command"), None, Value { kind: 2, data: "old.exe %1".into() }), Op::Set(k(r"\shell\open\command"), Some(DELEGATE), Value { kind: 2, data: "{x}".into() })]);
-        // a command key with no default value: the one written goes
-        assert_eq!(restore_ops(&dir_before(4, None, None))[0], Op::DeleteValue(k(r"\shell\open\command"), None));
-        // enabling sets the command and "open" as the default verb, and takes away a COM verb that would run instead
-        assert_eq!(enable_ops(&b, "x").len(), 3);
-        assert_eq!(enable_ops(&dir_before(1, None, None), "x")[1], Op::Set(k(r"\shell"), None, Value { kind: 1, data: "open".into() }));
+        let d = |s: &str| format!(r"Software\Classes\Directory{s}");
+        let h = |s: &str| format!(r"{HOME}{s}");
+        let ops = restore_ops(&laptop());
+        // values first: the default verb set on the user's shell keys goes
+        assert_eq!(ops[0], Op::DeleteValue(d(r"\shell"), None));
+        // the keys made, each once, and every key before the one above it
+        let gone: Vec<String> = ops.iter().filter_map(|o| if let Op::DeleteKey(k) = o { Some(k.clone()) } else { None }).collect();
+        assert_eq!(gone.iter().filter(|k| **k == h(r"\shell")).count(), 1);
+        assert!(gone.contains(&h("")) && gone.contains(&d(r"\shell\open")) && !gone.contains(&d(r"\shell")));
+        for (i, k) in gone.iter().enumerate() {
+            assert!(gone[i + 1..].iter().all(|later| !later.starts_with(&format!(r"{k}\"))), "{k} before a key below it");
+        }
+        // a command of the user's: its values come back, type included, and no key goes
+        let v = |s: &str| Value { kind: 2, data: s.into() };
+        let theirs = Before { default: Some(v("old.exe %1")), delegate: Some(v("{x}")), shell_default: Some(v("xy")), ..before(0, 4) };
+        assert_eq!(restore_ops(&[theirs]), [Op::Set(d(r"\shell\open\command"), None, v("old.exe %1")), Op::Set(d(r"\shell\open\command"), Some(DELEGATE), v("{x}")), Op::Set(d(r"\shell"), None, v("xy"))]);
+        // a command key with no values: the ones written go
+        assert_eq!(restore_ops(&[before(0, 4)])[..2], [Op::DeleteValue(d(r"\shell\open\command"), None), Op::DeleteValue(d(r"\shell\open\command"), Some(DELEGATE))]);
+    }
+
+    #[test]
+    fn enabling_sets_the_command_an_empty_com_verb_and_the_default_verb() {
+        let exe = Path::new(r"C:\RX\rust-explorer.exe");
+        let ops = enable_ops(&before(0, 2), exe);
+        assert_eq!(ops[0], Op::Set(r"Software\Classes\Directory\shell\open\command".into(), None, sz(r#""C:\RX\rust-explorer.exe" "%1""#)));
+        assert_eq!(ops[1], Op::Set(r"Software\Classes\Directory\shell\open\command".into(), Some(DELEGATE), sz("")));
+        assert_eq!(ops[2], Op::Set(r"Software\Classes\Directory\shell".into(), None, sz("open")));
+        // Win+E: the EXE alone, and the Home folder's default verb left alone
+        let ops = enable_ops(&before(2, 0), exe);
+        assert_eq!(ops.len(), 2);
+        assert_eq!(ops[0], Op::Set(format!(r"{HOME}\shell\OpenNewWindow\command"), None, sz(r#""C:\RX\rust-explorer.exe""#)));
     }
 
     #[test]
     fn the_backup_reads_back_and_a_damaged_one_is_refused() {
-        let all = vec![dir_before(4, Some(r#""C:\a b.exe" "%1""#), Some("")), Before { class: CLASSES[1].into(), existing: 2, verb: Some(Value { kind: 1, data: "none".into() }), default: None, delegate: None }];
+        let mut all = laptop();
+        all[0] = Before { default: Some(Value { kind: 2, data: r#""C:\a b.exe" "%1""#.into() }), delegate: Some(sz("")), shell_default: Some(sz("none")), ..before(0, 4) };
         assert_eq!(from_text(&to_text(&all)), Some(all.clone()));
-        assert_eq!(from_text(&to_text(&all[..1])), None, "a class missing");
+        assert_eq!(from_text(&to_text(&all[..2])), None, "an entry missing");
         assert_eq!(from_text(&to_text(&all).replace("existing=2", "existing=9")), None);
         assert_eq!(from_text(&to_text(&all).replace(r"Software\Classes\Drive", r"Software\Classes\exefile")), None, "only our own keys are ever touched");
         assert_eq!(from_text(""), None);
@@ -355,10 +394,5 @@ mod tests {
             }
             _ => panic!("RX_HANDLER_STEP=on|off"),
         }
-    }
-
-    #[test]
-    fn the_command_quotes_the_exe_and_the_folder() {
-        assert_eq!(command(Path::new(r"C:\Program Files\RX\rust-explorer.exe")), r#""C:\Program Files\RX\rust-explorer.exe" "%1""#);
     }
 }
