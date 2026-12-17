@@ -1097,10 +1097,24 @@ impl App {
                 let p = if p.as_os_str().len() == 2 && rx_core::drive_bit(&p.to_string_lossy()) != 0 { PathBuf::from(format!("{}\\", p.display())) } else { p };
                 // the disk is not asked whether the folder is there (a share that does not answer
                 // would hold the window for seconds): one that is not says so in its list
+                let here = archive::on_disk(&dir);
                 if p.is_absolute() || is_pc(&p) {
                     self.navigate(p);
-                } else {
-                    self.msg = Some(t!("actions.folder_not_found", path = p.display()));
+                } else if !p.as_os_str().is_empty() && here.join(&p).is_dir() {
+                    // a subfolder's name, as in Explorer
+                    self.navigate(here.join(p));
+                } else if !p.as_os_str().is_empty() {
+                    // anything else ("cmd", "notepad a.txt", a URL) runs as Explorer's address bar does,
+                    // in this folder; start does the lookup and shows Windows' own "not found" box
+                    use std::os::windows::process::CommandExt;
+                    let mut c = std::process::Command::new("cmd");
+                    c.raw_arg(format!("/c start \"\" {}", p.display())).creation_flags(0x0800_0000);
+                    if here.is_dir() {
+                        c.current_dir(&here);
+                    }
+                    if c.spawn().is_err() {
+                        self.msg = Some(t!("actions.folder_not_found", path = p.display()));
+                    }
                 }
             }
             Act::AddBookmark(p) => {
