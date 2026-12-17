@@ -1,10 +1,10 @@
-//! The window's two sets of colours (Jasny, Ciemny) as plain RGB, and the WCAG contrast rule they
-//! are tested against; the window turns them into egui colours.
+//! The window's sets of colours (Jasny, Ciemny, and the navy enamel of its bars in both) as plain
+//! RGB, and the WCAG contrast rule they are tested against; the window turns them into egui colours.
 
 /// One set of the window's colours. Generic so the window can hold the same set as egui colours.
 #[derive(Clone, Copy, Debug)]
 pub struct Palette<C> {
-    /// title and status bars
+    /// the foot of dialogs (in SHELL: the navy of the title, route and status bars and the tree)
     pub bar: C,
     /// the file list
     pub content: C,
@@ -39,6 +39,9 @@ pub struct Palette<C> {
     pub widget: C,
     /// the empty part of a fill bar (disk use)
     pub track: C,
+    /// the transit lines under the tab strips: the left (or only) pane's, and the right pane's
+    pub line_a: C,
+    pub line_b: C,
 }
 
 impl<C: Copy> Palette<C> {
@@ -64,56 +67,89 @@ impl<C: Copy> Palette<C> {
             field: f(self.field),
             widget: f(self.widget),
             track: f(self.track),
+            line_a: f(self.line_a),
+            line_b: f(self.line_b),
         }
     }
 }
 
-/// Windows 11's light look (the colours the app always had).
+/// The light look: porcelain ground, navy ink, cobalt accent.
 pub const LIGHT: Palette<[u8; 3]> = Palette {
-    bar: [0xF3, 0xF3, 0xF3],
-    content: [0xFF, 0xFF, 0xFF],
-    pane: [0xFA, 0xFA, 0xFA],
-    line: [0xE5, 0xE5, 0xE5],
-    text: [0x1A, 0x1A, 0x1A],
-    dim: [0x5F, 0x5F, 0x5F],
-    accent: [0x00, 0x67, 0xC0],
-    accent_hover: [0x00, 0x5A, 0xA8],
-    accent_press: [0x00, 0x4E, 0x92],
+    bar: [0xED, 0xEB, 0xE5],
+    content: [0xF6, 0xF5, 0xF1],
+    pane: [0xED, 0xEB, 0xE5],
+    line: [0xDA, 0xD6, 0xCC],
+    text: [0x1B, 0x22, 0x33],
+    dim: [0x55, 0x5B, 0x69],
+    accent: [0x1E, 0x5B, 0xC6],
+    accent_hover: [0x1A, 0x4F, 0xAD],
+    accent_press: [0x16, 0x44, 0x96],
     on_accent: [0xFF, 0xFF, 0xFF],
-    sel: [0xCC, 0xE8, 0xFF],
-    nav_sel: [0xE6, 0xE6, 0xE6],
-    row_hover: [0xEE, 0xEE, 0xEE],
-    red: [0xC4, 0x2B, 0x1C],
-    warn: [0xC2, 0x5E, 0x00],
+    sel: [0xDC, 0xE6, 0xF8],
+    nav_sel: [0xE4, 0xE1, 0xD8],
+    row_hover: [0xEA, 0xE7, 0xDF],
+    red: [0xB3, 0x26, 0x1E],
+    warn: [0xB2, 0x54, 0x00],
     faded: [0x8A, 0x8A, 0x8A],
-    new_text: [0x0B, 0x6A, 0x0B],
+    new_text: [0x18, 0x6B, 0x37],
     field: [0xFF, 0xFF, 0xFF],
-    widget: [0xF6, 0xF6, 0xF6],
-    track: [0xE0, 0xE0, 0xE0],
+    widget: [0xEF, 0xED, 0xE7],
+    track: [0xDA, 0xD6, 0xCC],
+    line_a: [0x1E, 0x5B, 0xC6],
+    line_b: [0xD7, 0x26, 0x2E],
 };
 
-/// Windows 11's dark look: lighter surfaces sit higher, text colours lightened for the dark ground.
+/// The dark look: navy-black ground, lighter surfaces sit higher, inks lightened for it.
 pub const DARK: Palette<[u8; 3]> = Palette {
-    bar: [0x20, 0x20, 0x20],
-    content: [0x1C, 0x1C, 0x1C],
-    pane: [0x27, 0x27, 0x27],
-    line: [0x3D, 0x3D, 0x3D],
-    text: [0xF2, 0xF2, 0xF2],
-    dim: [0xC5, 0xC5, 0xC5],
-    accent: [0x60, 0xCD, 0xFF],
-    accent_hover: [0x5A, 0xB9, 0xE6],
-    accent_press: [0x4F, 0xA4, 0xCC],
-    on_accent: [0x00, 0x00, 0x00],
-    sel: [0x12, 0x40, 0x5F],
-    nav_sel: [0x3A, 0x3A, 0x3A],
-    row_hover: [0x2F, 0x2F, 0x2F],
-    red: [0xFF, 0x99, 0xA4],
+    bar: [0x13, 0x20, 0x3B],
+    content: [0x0F, 0x16, 0x26],
+    // a step lighter than the bars' navy, so the panes' edge shows against it
+    pane: [0x21, 0x2E, 0x4C],
+    line: [0x2A, 0x37, 0x56],
+    text: [0xEE, 0xF1, 0xF7],
+    dim: [0xB8, 0xC2, 0xD6],
+    accent: [0x8D, 0xB2, 0xF7],
+    accent_hover: [0x7D, 0xA4, 0xEE],
+    accent_press: [0x6D, 0x96, 0xE4],
+    on_accent: [0x0B, 0x12, 0x22],
+    sel: [0x1F, 0x37, 0x66],
+    nav_sel: [0x24, 0x31, 0x4D],
+    row_hover: [0x1B, 0x26, 0x3F],
+    red: [0xFF, 0x9A, 0xA0],
     warn: [0xFF, 0xB4, 0x5C],
-    faded: [0xA8, 0xA8, 0xA8],
-    new_text: [0x6C, 0xCB, 0x5F],
-    field: [0x2D, 0x2D, 0x2D],
-    widget: [0x3A, 0x3A, 0x3A],
-    track: [0x3D, 0x3D, 0x3D],
+    faded: [0xB4, 0xBC, 0xCC],
+    new_text: [0x74, 0xD3, 0x88],
+    field: [0x1C, 0x28, 0x40],
+    widget: [0x26, 0x32, 0x4D],
+    track: [0x2E, 0x3B, 0x5C],
+    line_a: [0x4C, 0x86, 0xE8],
+    line_b: [0xE8, 0x47, 0x4E],
+};
+
+/// The navy enamel of the title, route and status bars and the folder tree, in both looks.
+pub const SHELL: Palette<[u8; 3]> = Palette {
+    bar: [0x13, 0x20, 0x3B],
+    content: [0x13, 0x20, 0x3B],
+    pane: [0x13, 0x20, 0x3B],
+    line: [0x2E, 0x3B, 0x5C],
+    text: [0xF2, 0xF4, 0xF8],
+    dim: [0xC9, 0xD2, 0xE6],
+    accent: [0x8D, 0xB2, 0xF7],
+    accent_hover: [0x7D, 0xA4, 0xEE],
+    accent_press: [0x6D, 0x96, 0xE4],
+    on_accent: [0x0B, 0x12, 0x22],
+    sel: [0x24, 0x41, 0x7A],
+    nav_sel: [0x22, 0x30, 0x4F],
+    row_hover: [0x1C, 0x2A, 0x47],
+    red: [0xFF, 0x8A, 0x8F],
+    warn: [0xFF, 0xB4, 0x5C],
+    faded: [0xB4, 0xBC, 0xCC],
+    new_text: [0x7E, 0xD4, 0x92],
+    field: [0x22, 0x30, 0x4F],
+    widget: [0x2A, 0x37, 0x56],
+    track: [0x2E, 0x3B, 0x5C],
+    line_a: [0x4C, 0x86, 0xE8],
+    line_b: [0xE8, 0x47, 0x4E],
 };
 
 /// WCAG 2 contrast ratio of two opaque colours (1 to 21).
@@ -147,14 +183,15 @@ mod tests {
     #[test]
     fn blend_as_egui() {
         // the share bar on a selected dark row, as measured on a screenshot
-        assert_eq!(over(DARK.sel, DARK.accent, 0.16), [0x1E, 0x57, 0x79]);
+        // (the dark look's former sel and accent, the colours of that screenshot)
+        assert_eq!(over([0x12, 0x40, 0x5F], [0x60, 0xCD, 0xFF], 0.16), [0x1E, 0x57, 0x79]);
     }
 
     /// Every text colour against each background it is drawn on, as the window uses them.
     #[test]
     #[allow(clippy::type_complexity)] // a table written out once, read just below
     fn text_contrast_at_least_4_5() {
-        for (name, p) in [("jasny", LIGHT), ("ciemny", DARK)] {
+        for (name, p) in [("jasny", LIGHT), ("ciemny", DARK), ("szyld", SHELL)] {
             let pairs: [(&str, [u8; 3], &[(&str, [u8; 3])]); 11] = [
                 ("content", p.content, &[("text", p.text), ("dim", p.dim), ("new_text", p.new_text), ("faded", p.faded), ("red", p.red), ("accent", p.accent)]),
                 // "Analiza miejsca": the size on its share bar (a selected or hovered dark row gets an outline instead)
@@ -173,10 +210,8 @@ mod tests {
             ];
             for (bg_name, bg, texts) in pairs {
                 for &(t_name, t) in texts {
-                    // the light look stays as it was, with three known shortfalls: Explorer's grey of
-                    // hidden files (3.4:1 on white, 2.7:1 selected), VirusTotal's orange (4.3:1) and
-                    // the accent on a selected toggle (4.47:1)
-                    if name == "jasny" && (t_name == "faded" || t_name == "warn" || (t_name, bg_name) == ("accent", "sel")) {
+                    // one known shortfall: in the light look hidden files keep Explorer's grey
+                    if name == "jasny" && t_name == "faded" {
                         continue;
                     }
                     let c = contrast(t, bg);

@@ -1,0 +1,1074 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T11:36:38+00:00",
+  "title": "Design System: RustExplorer",
+  "extensions": {
+    "colorMeta": {
+      "shell-navy": {
+        "role": "primary",
+        "displayName": "Midnight Enamel",
+        "canonical": "#13203B",
+        "tonalRamp": [
+          "#080B12",
+          "#1E2532",
+          "#384256",
+          "#53617E",
+          "#7383A0",
+          "#99A5BD",
+          "#C0C9DB",
+          "#E9EFF9"
+        ]
+      },
+      "shell-hairline": {
+        "role": "neutral",
+        "displayName": "Shell Hairline",
+        "canonical": "#2E3B5C",
+        "tonalRamp": [
+          "#080B12",
+          "#1F2533",
+          "#384258",
+          "#536180",
+          "#7482A3",
+          "#99A5C0",
+          "#C1C9DD",
+          "#E9EEFA"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "canonical": "#F2F4F8",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242526",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#A4A5A7",
+          "#C8C9CB",
+          "#EEEEEF"
+        ]
+      },
+      "shell-ink-dim": {
+        "role": "neutral",
+        "displayName": "Shell Ink Dim",
+        "canonical": "#C9D2E6",
+        "tonalRamp": [
+          "#0A0B0F",
+          "#22252C",
+          "#3D424D",
+          "#5A6171",
+          "#7B8293",
+          "#9FA5B2",
+          "#C5C9D3",
+          "#ECEEF4"
+        ]
+      },
+      "shell-field": {
+        "role": "neutral",
+        "displayName": "Shell Field",
+        "canonical": "#22304F",
+        "tonalRamp": [
+          "#080B12",
+          "#1E2533",
+          "#374258",
+          "#526180",
+          "#7382A3",
+          "#99A5BF",
+          "#C0C9DC",
+          "#E9EFFA"
+        ]
+      },
+      "shell-selected": {
+        "role": "neutral",
+        "displayName": "Shell Selected",
+        "canonical": "#24417A",
+        "tonalRamp": [
+          "#050B17",
+          "#18253D",
+          "#2D4168",
+          "#446096",
+          "#6482BA",
+          "#8DA6D2",
+          "#B8CAEA",
+          "#E4EFFF"
+        ]
+      },
+      "shell-nav-sel": {
+        "role": "neutral",
+        "displayName": "Shell Nav Sel",
+        "canonical": "#22304F",
+        "tonalRamp": [
+          "#080B12",
+          "#1E2533",
+          "#374258",
+          "#526180",
+          "#7382A3",
+          "#99A5BF",
+          "#C0C9DC",
+          "#E9EFFA"
+        ]
+      },
+      "shell-hover": {
+        "role": "neutral",
+        "displayName": "Shell Hover",
+        "canonical": "#1C2A47",
+        "tonalRamp": [
+          "#080B12",
+          "#1E2533",
+          "#374257",
+          "#52617F",
+          "#7383A2",
+          "#99A5BE",
+          "#C0C9DC",
+          "#E9EFF9"
+        ]
+      },
+      "shell-red": {
+        "role": "neutral",
+        "displayName": "Shell Red",
+        "canonical": "#FF8A8F",
+        "tonalRamp": [
+          "#180405",
+          "#401418",
+          "#6C282D",
+          "#9C3D45",
+          "#C35F65",
+          "#DB8C8E",
+          "#F3B8B8",
+          "#FFE5E5"
+        ]
+      },
+      "shell-green": {
+        "role": "neutral",
+        "displayName": "Shell Green",
+        "canonical": "#7ED492",
+        "tonalRamp": [
+          "#020F04",
+          "#0A2D15",
+          "#174E28",
+          "#25733D",
+          "#4A955E",
+          "#7DB589",
+          "#AED5B5",
+          "#DFF5E3"
+        ]
+      },
+      "porcelain": {
+        "role": "neutral",
+        "displayName": "Porcelain",
+        "canonical": "#F6F5F1",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252524",
+          "#424240",
+          "#62615E",
+          "#83827F",
+          "#A6A5A2",
+          "#C9C9C7",
+          "#EFEEED"
+        ]
+      },
+      "porcelain-pane": {
+        "role": "neutral",
+        "displayName": "Porcelain Pane",
+        "canonical": "#EDEBE5",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#63615D",
+          "#84827D",
+          "#A6A5A1",
+          "#CAC9C6",
+          "#EFEEED"
+        ]
+      },
+      "porcelain-hairline": {
+        "role": "neutral",
+        "displayName": "Porcelain Hairline",
+        "canonical": "#DAD6CC",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262521",
+          "#44423C",
+          "#646159",
+          "#85827A",
+          "#A7A59E",
+          "#CBC9C4",
+          "#EFEEEB"
+        ]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#1B2233",
+        "tonalRamp": [
+          "#090B0F",
+          "#21252D",
+          "#3C424F",
+          "#596173",
+          "#7A8295",
+          "#9EA5B4",
+          "#C4C9D4",
+          "#ECEEF5"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#555B69",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#22252B",
+          "#3E424B",
+          "#5C616E",
+          "#7C8290",
+          "#A0A5B0",
+          "#C6C9D1",
+          "#ECEEF3"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "#1E5BC6",
+        "tonalRamp": [
+          "#020A1F",
+          "#0A224E",
+          "#183E82",
+          "#265CBA",
+          "#477FE1",
+          "#78A5F2",
+          "#AACAFF",
+          "#DCF0FF"
+        ]
+      },
+      "cobalt-hover": {
+        "role": "neutral",
+        "displayName": "Cobalt Hover",
+        "canonical": "#1A4FAD",
+        "tonalRamp": [
+          "#030A1D",
+          "#0E234A",
+          "#1D3F7C",
+          "#2E5DB2",
+          "#4E80D8",
+          "#7DA5EA",
+          "#ADCAFC",
+          "#DEF0FF"
+        ]
+      },
+      "cobalt-press": {
+        "role": "neutral",
+        "displayName": "Cobalt Press",
+        "canonical": "#164496",
+        "tonalRamp": [
+          "#030B1B",
+          "#102446",
+          "#224076",
+          "#345FA9",
+          "#5581CF",
+          "#82A6E3",
+          "#B0CAF7",
+          "#E0EFFF"
+        ]
+      },
+      "cobalt-wash": {
+        "role": "neutral",
+        "displayName": "Cobalt Wash",
+        "canonical": "#DCE6F8",
+        "tonalRamp": [
+          "#090B0E",
+          "#22252B",
+          "#3D424C",
+          "#5A626F",
+          "#7B8391",
+          "#9FA5B1",
+          "#C5C9D2",
+          "#ECEFF3"
+        ]
+      },
+      "porcelain-nav-sel": {
+        "role": "neutral",
+        "displayName": "Porcelain Nav Sel",
+        "canonical": "#E4E1D8",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262522",
+          "#44423D",
+          "#63615A",
+          "#85827B",
+          "#A7A59F",
+          "#CAC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "porcelain-hover": {
+        "role": "neutral",
+        "displayName": "Porcelain Hover",
+        "canonical": "#EAE7DF",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262522",
+          "#43423D",
+          "#63615B",
+          "#85827C",
+          "#A7A5A0",
+          "#CAC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "signal-red": {
+        "role": "neutral",
+        "displayName": "Signal Red",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#1B0302",
+          "#460E0A",
+          "#761E17",
+          "#A92F26",
+          "#D15547",
+          "#E88678",
+          "#FCB4AA",
+          "#FFE3DC"
+        ]
+      },
+      "recent-green": {
+        "role": "neutral",
+        "displayName": "Recent Green",
+        "canonical": "#186B37",
+        "tonalRamp": [
+          "#020F05",
+          "#0D2C17",
+          "#1D4D2C",
+          "#2D7142",
+          "#509463",
+          "#81B38C",
+          "#B0D4B7",
+          "#E0F5E4"
+        ]
+      },
+      "vt-orange": {
+        "role": "neutral",
+        "displayName": "Vt Orange",
+        "canonical": "#B25400",
+        "tonalRamp": [
+          "#180600",
+          "#3E1900",
+          "#6A2F00",
+          "#984700",
+          "#BE6931",
+          "#D7936B",
+          "#EFBDA1",
+          "#FFE8D7"
+        ]
+      },
+      "hidden-grey": {
+        "role": "neutral",
+        "displayName": "Hidden Grey",
+        "canonical": "#8A8A8A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "white-field": {
+        "role": "neutral",
+        "displayName": "White Field",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "porcelain-widget": {
+        "role": "neutral",
+        "displayName": "Porcelain Widget",
+        "canonical": "#EFEDE7",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#63615D",
+          "#84827D",
+          "#A6A5A1",
+          "#CAC9C6",
+          "#EFEEED"
+        ]
+      },
+      "night-content": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0F1626",
+        "tonalRamp": [
+          "#090B0F",
+          "#21252D",
+          "#3C424F",
+          "#596173",
+          "#7A8295",
+          "#9EA5B4",
+          "#C4C9D4",
+          "#EBEEF5"
+        ]
+      },
+      "night-pane": {
+        "role": "neutral",
+        "displayName": "Night Pane",
+        "canonical": "#212E4C",
+        "tonalRamp": [
+          "#080B12",
+          "#1F2533",
+          "#384257",
+          "#53617F",
+          "#7482A2",
+          "#99A5BF",
+          "#C1C9DC",
+          "#E9EFF9"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2A3756",
+        "tonalRamp": [
+          "#080B12",
+          "#1F2533",
+          "#384257",
+          "#53617F",
+          "#7482A2",
+          "#99A5BF",
+          "#C1C9DC",
+          "#E9EFF9"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#EEF1F7",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242527",
+          "#404245",
+          "#5F6166",
+          "#808287",
+          "#A3A5A9",
+          "#C8C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "night-ink-dim": {
+        "role": "neutral",
+        "displayName": "Night Ink Dim",
+        "canonical": "#B8C2D6",
+        "tonalRamp": [
+          "#090B0F",
+          "#21252C",
+          "#3C424D",
+          "#5A6171",
+          "#7A8393",
+          "#9EA5B3",
+          "#C4C9D3",
+          "#ECEEF4"
+        ]
+      },
+      "night-accent": {
+        "role": "primary",
+        "displayName": "Night Accent",
+        "canonical": "#8DB2F7",
+        "tonalRamp": [
+          "#050B17",
+          "#17243E",
+          "#2C4169",
+          "#436098",
+          "#6382BC",
+          "#8CA6D4",
+          "#B7CAEC",
+          "#E4EFFF"
+        ]
+      },
+      "night-accent-hover": {
+        "role": "neutral",
+        "displayName": "Night Accent Hover",
+        "canonical": "#7DA4EE",
+        "tonalRamp": [
+          "#050B18",
+          "#162440",
+          "#2A416D",
+          "#40609C",
+          "#6081C1",
+          "#8AA5D8",
+          "#B6CAEF",
+          "#E3EFFF"
+        ]
+      },
+      "night-accent-press": {
+        "role": "neutral",
+        "displayName": "Night Accent Press",
+        "canonical": "#6D96E4",
+        "tonalRamp": [
+          "#040B19",
+          "#152442",
+          "#28406F",
+          "#3E5FA0",
+          "#5D81C5",
+          "#88A5DB",
+          "#B4CAF1",
+          "#E2EFFF"
+        ]
+      },
+      "on-night-accent": {
+        "role": "neutral",
+        "displayName": "On Night Accent",
+        "canonical": "#0B1222",
+        "tonalRamp": [
+          "#090B0F",
+          "#21252D",
+          "#3C424F",
+          "#596173",
+          "#798296",
+          "#9EA5B5",
+          "#C4C9D4",
+          "#EBEEF5"
+        ]
+      },
+      "night-selected": {
+        "role": "neutral",
+        "displayName": "Night Selected",
+        "canonical": "#1F3766",
+        "tonalRamp": [
+          "#060B15",
+          "#1A253A",
+          "#304262",
+          "#49618E",
+          "#6982B2",
+          "#91A6CC",
+          "#BBCAE5",
+          "#E6EFFF"
+        ]
+      },
+      "night-nav-sel": {
+        "role": "neutral",
+        "displayName": "Night Nav Sel",
+        "canonical": "#24314D",
+        "tonalRamp": [
+          "#080B11",
+          "#1F2532",
+          "#384256",
+          "#54617D",
+          "#7482A0",
+          "#9AA5BD",
+          "#C1C9DA",
+          "#EAEFF9"
+        ]
+      },
+      "night-hover": {
+        "role": "neutral",
+        "displayName": "Night Hover",
+        "canonical": "#1B263F",
+        "tonalRamp": [
+          "#080B11",
+          "#1F2531",
+          "#394254",
+          "#55617B",
+          "#76829E",
+          "#9BA5BB",
+          "#C2C9D9",
+          "#EAEFF8"
+        ]
+      },
+      "night-red": {
+        "role": "neutral",
+        "displayName": "Night Red",
+        "canonical": "#FF9AA0",
+        "tonalRamp": [
+          "#170507",
+          "#3D181B",
+          "#672D32",
+          "#95444B",
+          "#BA666C",
+          "#D49093",
+          "#EDBABC",
+          "#FFE6E7"
+        ]
+      },
+      "night-warn": {
+        "role": "neutral",
+        "displayName": "Night Warn",
+        "canonical": "#FFB45C",
+        "tonalRamp": [
+          "#150800",
+          "#391E00",
+          "#613600",
+          "#8D5100",
+          "#B1731F",
+          "#CC9A63",
+          "#E6C29C",
+          "#FFEBD5"
+        ]
+      },
+      "night-hidden": {
+        "role": "neutral",
+        "displayName": "Night Hidden",
+        "canonical": "#B4BCCC",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#22252B",
+          "#3E424B",
+          "#5B616E",
+          "#7C8290",
+          "#A0A5B0",
+          "#C5C9D1",
+          "#ECEEF3"
+        ]
+      },
+      "night-green": {
+        "role": "neutral",
+        "displayName": "Night Green",
+        "canonical": "#74D388",
+        "tonalRamp": [
+          "#010F04",
+          "#062E11",
+          "#0F4F23",
+          "#1B7437",
+          "#439757",
+          "#79B684",
+          "#ABD6B2",
+          "#DEF6E1"
+        ]
+      },
+      "night-field": {
+        "role": "neutral",
+        "displayName": "Night Field",
+        "canonical": "#1C2840",
+        "tonalRamp": [
+          "#080B11",
+          "#1F2530",
+          "#394254",
+          "#55617A",
+          "#75839D",
+          "#9AA5BA",
+          "#C1C9D9",
+          "#EAEFF8"
+        ]
+      },
+      "night-widget": {
+        "role": "neutral",
+        "displayName": "Night Widget",
+        "canonical": "#26324D",
+        "tonalRamp": [
+          "#080B11",
+          "#1F2531",
+          "#394255",
+          "#55617C",
+          "#75829F",
+          "#9AA5BC",
+          "#C1C9DA",
+          "#EAEFF8"
+        ]
+      },
+      "night-track": {
+        "role": "neutral",
+        "displayName": "Night Track",
+        "canonical": "#2E3B5C",
+        "tonalRamp": [
+          "#080B12",
+          "#1F2533",
+          "#384258",
+          "#536180",
+          "#7482A3",
+          "#99A5C0",
+          "#C1C9DD",
+          "#E9EEFA"
+        ]
+      },
+      "pane-line-cobalt": {
+        "role": "secondary",
+        "displayName": "Pane Line Cobalt",
+        "canonical": "#1E5BC6",
+        "tonalRamp": [
+          "#020A1F",
+          "#0A224E",
+          "#183E82",
+          "#265CBA",
+          "#477FE1",
+          "#78A5F2",
+          "#AACAFF",
+          "#DCF0FF"
+        ]
+      },
+      "pane-line-scarlet": {
+        "role": "secondary",
+        "displayName": "Pane Line Scarlet",
+        "canonical": "#D7262E",
+        "tonalRamp": [
+          "#1E0101",
+          "#4B0408",
+          "#7D0C14",
+          "#B41721",
+          "#DC4543",
+          "#F27E75",
+          "#FFB0A8",
+          "#FFE1DB"
+        ]
+      },
+      "pane-line-cobalt-night": {
+        "role": "secondary",
+        "displayName": "Pane Line Cobalt Night",
+        "canonical": "#4C86E8",
+        "tonalRamp": [
+          "#020A1D",
+          "#0D234A",
+          "#1C3F7B",
+          "#2C5EB1",
+          "#4D80D7",
+          "#7CA6EA",
+          "#ACCBFC",
+          "#DEF0FF"
+        ]
+      },
+      "pane-line-scarlet-night": {
+        "role": "secondary",
+        "displayName": "Pane Line Scarlet Night",
+        "canonical": "#E8474E",
+        "tonalRamp": [
+          "#1D0103",
+          "#49080E",
+          "#7A141D",
+          "#AF212E",
+          "#D84B4E",
+          "#EE807D",
+          "#FFB1AD",
+          "#FFE1DE"
+        ]
+      },
+      "drive-line-amber": {
+        "role": "tertiary",
+        "displayName": "Drive Line Amber",
+        "canonical": "#F2A900",
+        "tonalRamp": [
+          "#150800",
+          "#391E00",
+          "#623700",
+          "#8E5200",
+          "#B27400",
+          "#CC9C4C",
+          "#E6C38F",
+          "#FFEBCE"
+        ]
+      },
+      "drive-line-green": {
+        "role": "tertiary",
+        "displayName": "Drive Line Green",
+        "canonical": "#2FA85E",
+        "tonalRamp": [
+          "#001004",
+          "#002F12",
+          "#005124",
+          "#007637",
+          "#329958",
+          "#70B884",
+          "#A6D7B2",
+          "#DBF7E1"
+        ]
+      },
+      "drive-line-violet": {
+        "role": "tertiary",
+        "displayName": "Drive Line Violet",
+        "canonical": "#A074E6",
+        "tonalRamp": [
+          "#0E061B",
+          "#2B1946",
+          "#4C3075",
+          "#6F48A9",
+          "#906ACE",
+          "#B094E3",
+          "#D0BEF7",
+          "#F3E8FF"
+        ]
+      },
+      "drive-line-teal": {
+        "role": "tertiary",
+        "displayName": "Drive Line Teal",
+        "canonical": "#1FAEAE",
+        "tonalRamp": [
+          "#000F0F",
+          "#002D2D",
+          "#004E4E",
+          "#007273",
+          "#169595",
+          "#67B4B4",
+          "#A1D5D4",
+          "#D8F5F5"
+        ]
+      },
+      "drive-line-pink": {
+        "role": "tertiary",
+        "displayName": "Drive Line Pink",
+        "canonical": "#E864A4",
+        "tonalRamp": [
+          "#19030D",
+          "#420E29",
+          "#6F1E48",
+          "#A02F6A",
+          "#C6538B",
+          "#DF84AC",
+          "#F5B3CE",
+          "#FFE2F1"
+        ]
+      },
+      "drive-line-orange": {
+        "role": "tertiary",
+        "displayName": "Drive Line Orange",
+        "canonical": "#F07D2E",
+        "tonalRamp": [
+          "#190500",
+          "#421600",
+          "#6F2A00",
+          "#A04000",
+          "#C6631A",
+          "#DE8F61",
+          "#F4BB9B",
+          "#FFE7D4"
+        ]
+      },
+      "station-white": {
+        "role": "tertiary",
+        "displayName": "Station White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "caption-close": {
+        "role": "neutral",
+        "displayName": "Caption Close Red",
+        "canonical": "#C42B1C",
+        "tonalRamp": [
+          "#1C0201",
+          "#480B06",
+          "#791910",
+          "#AD291B",
+          "#D5503F",
+          "#EC8373",
+          "#FFB3A6",
+          "#FFE2DA"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Dialog titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Current folder, active tab, drag card and choice-card titles; rank by weight at body size."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "File and tree rows, menus, buttons, inactive tabs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status bar, column headers, hints."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code and fixed-width values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popup",
+        "value": "0 8px 16px rgba(0,0,0,0.14)",
+        "purpose": "Menus and tooltips."
+      },
+      {
+        "name": "dialog",
+        "value": "0 8px 32px rgba(0,0,0,0.20)",
+        "purpose": "Every modal; alpha 0.43 in the dark look."
+      },
+      {
+        "name": "drag-card",
+        "value": "0 4px 14px rgba(0,0,0,0.20)",
+        "purpose": "The card under the pointer while dragging."
+      }
+    ],
+    "motion": [
+      {
+        "name": "switch-knob",
+        "value": "egui animate_bool_responsive",
+        "purpose": "The switch knob slides; the only animated control in the system."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "NARROW[0] / NARROW[1] in src/main.rs",
+        "purpose": "Below them the tree, then the preview, drop out."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Route Bar",
+      "kind": "nav",
+      "refersTo": "route-bar",
+      "description": "The path as a transit line on the navy: dim stops, semibold current folder, white stations, the drive colour (D: green here).",
+      "html": "<div class=\"ds-route\"><span class=\"ds-route-stop\">Data (D:)</span><span class=\"ds-route-seg\"></span><button class=\"ds-station\" aria-label=\"Subfolders\"></button><span class=\"ds-route-seg\"></span><span class=\"ds-route-stop\">rx-demo</span><span class=\"ds-route-seg\"></span><button class=\"ds-station\" aria-label=\"Subfolders\"></button><span class=\"ds-route-seg\"></span><span class=\"ds-route-here\">RustExplorer</span><span class=\"ds-route-seg\"></span><button class=\"ds-station ds-station-here\" aria-label=\"Subfolders\"></button></div>",
+      "css": ".ds-route{display:flex;align-items:center;height:32px;padding:0 8px;background:#13203B;border-radius:4px;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;} .ds-route:hover{background:#22304F;} .ds-route-stop{color:#C9D2E6;padding:0 6px;} .ds-route-here{color:#F2F4F8;font-weight:600;padding:0 6px;} .ds-route-seg{display:block;width:10px;height:5px;background:#2FA85E;} .ds-station{position:relative;width:40px;height:24px;margin:0 -10px;border:0;border-radius:4px;background:transparent;cursor:pointer;} .ds-station::before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-5.5px 0 0 -5.5px;border:2.5px solid #2FA85E;border-radius:50%;background:#FFFFFF;} .ds-station-here::before{width:9px;height:9px;margin:-8px 0 0 -8px;border:3.5px solid #FFFFFF;box-shadow:inset 0 0 0 3px #13203B;background:#FFFFFF;} .ds-station:hover{background:rgba(255,255,255,0.07);} .ds-station:focus-visible{outline:2px solid #F2F4F8;outline-offset:-2px;}"
+    },
+    {
+      "name": "Tree Rows on the Way",
+      "kind": "nav",
+      "refersTo": "tree-row",
+      "description": "Folder tree on the navy: stations on the drive line, one 45-degree step per level, the current row on nav_sel with the roundel.",
+      "html": "<div class=\"ds-tree\"><div class=\"ds-tree-row\"><svg width=\"16\" height=\"28\" viewBox=\"0 0 16 28\"><line x1=\"8\" y1=\"14\" x2=\"8\" y2=\"28\" stroke=\"#2FA85E\" stroke-width=\"4\"/><circle cx=\"8\" cy=\"14\" r=\"5\" fill=\"#fff\"/><circle cx=\"8\" cy=\"14\" r=\"4\" fill=\"none\" stroke=\"#2FA85E\" stroke-width=\"2.5\"/></svg>Data (D:)</div><div class=\"ds-tree-row ds-tree-cur\" style=\"padding-left:22px\"><svg width=\"16\" height=\"28\" viewBox=\"0 0 16 28\" style=\"overflow:visible\"><polyline points=\"-4,-14 -4,2 8,14\" fill=\"none\" stroke=\"#2FA85E\" stroke-width=\"4\"/><circle cx=\"8\" cy=\"14\" r=\"8\" fill=\"#fff\"/><circle cx=\"8\" cy=\"14\" r=\"4.5\" fill=\"none\" stroke=\"#13203B\" stroke-width=\"3\"/></svg>RustExplorer</div><div class=\"ds-tree-row\"><span class=\"ds-chev\">&#8250;</span>Disco locale (E:)</div></div>",
+      "css": ".ds-tree{background:#13203B;padding:4px;width:260px;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;color:#F2F4F8;} .ds-tree-row{display:flex;align-items:center;gap:8px;height:28px;padding-left:10px;border-radius:4px;} .ds-tree-row:hover{background:#1C2A47;} .ds-tree-cur,.ds-tree-cur:hover{background:#22304F;} .ds-chev{width:16px;text-align:center;color:#C9D2E6;}"
+    },
+    {
+      "name": "Pane Tabs and Line",
+      "kind": "custom",
+      "refersTo": "tab-active",
+      "description": "Split view: each strip stands on its pane line, cobalt left and scarlet right, the inactive pane at 45%.",
+      "html": "<div class=\"ds-panes\"><div class=\"ds-strip\"><span class=\"ds-tab ds-tab-on\">RustExplorer</span><span class=\"ds-tab\">docs</span><i class=\"ds-line\" style=\"background:#1E5BC6\"></i></div><div class=\"ds-strip ds-strip-off\"><span class=\"ds-tab ds-tab-card\">Downloads</span><i class=\"ds-line\" style=\"background:#D7262E;opacity:.45\"></i></div></div>",
+      "css": ".ds-panes{display:flex;gap:0;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;} .ds-strip{position:relative;flex:1;display:flex;gap:2px;height:36px;padding:4px 8px 0;background:#EDEBE5;box-sizing:border-box;} .ds-tab{display:flex;align-items:center;height:32px;padding:0 12px;color:#555B69;border-radius:8px 8px 0 0;} .ds-tab:hover{background:rgba(0,0,0,0.04);} .ds-tab-on{background:#F6F5F1;border:1px solid #DAD6CC;border-bottom:0;color:#1B2233;font-weight:600;} .ds-tab-card{background:#EDEBE5;border:1px solid #DAD6CC;border-bottom:0;} .ds-line{position:absolute;left:0;right:0;bottom:0;height:4px;}"
+    },
+    {
+      "name": "Status Bar",
+      "kind": "custom",
+      "refersTo": "status-bar",
+      "description": "Counts and the always-present hidden-file count (red while files are hidden), disk bar at the right.",
+      "html": "<div class=\"ds-status\"><span>Folders: 4 &middot; Files: 5 &middot; Total: 35.4 KB</span><button class=\"ds-hidden\">hidden: 1</button><span class=\"ds-grow\"></span><span>757 GB free of 800 GB</span><span class=\"ds-disk\"><i style=\"width:6%\"></i></span></div>",
+      "css": ".ds-status{display:flex;align-items:center;gap:16px;height:28px;padding:0 12px;background:#13203B;color:#F2F4F8;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:12px;} .ds-grow{flex:1;} .ds-hidden{border:0;background:transparent;color:#FF8A8F;font:inherit;padding:2px 4px;border-radius:4px;cursor:pointer;} .ds-hidden:hover{background:rgba(255,255,255,0.07);} .ds-hidden:focus-visible{outline:2px solid #F2F4F8;} .ds-disk{display:block;width:80px;height:6px;border-radius:3px;background:#2E3B5C;overflow:hidden;} .ds-disk i{display:block;height:100%;background:#4C86E8;}"
+    },
+    {
+      "name": "File Rows",
+      "kind": "card",
+      "refersTo": "file-row",
+      "description": "14px rows on porcelain; selected on the cobalt wash; names changed in the last 3 hours in green.",
+      "html": "<div class=\"ds-list\"><div class=\"ds-row ds-row-sel\">docs</div><div class=\"ds-row ds-recent\">Cargo.lock</div><div class=\"ds-row\">README.md</div><div class=\"ds-row ds-faded\">.gitignore</div></div>",
+      "css": ".ds-list{background:#F6F5F1;padding:4px;width:320px;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;} .ds-row{height:28px;line-height:28px;padding:0 8px;border-radius:4px;color:#1B2233;} .ds-row:hover{background:rgba(0,0,0,0.047);} .ds-row-sel,.ds-row-sel:hover{background:#DCE6F8;} .ds-recent{color:#186B37;} .ds-faded{color:#8A8A8A;}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The dialog button that says what the dialog is for.",
+      "html": "<button class=\"ds-btn-primary\">Copy</button>",
+      "css": ".ds-btn-primary{min-width:120px;height:32px;border:0;border-radius:4px;background:#1E5BC6;color:#FFFFFF;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;cursor:pointer;} .ds-btn-primary:hover{background:#1A4FAD;} .ds-btn-primary:active{background:#164496;} .ds-btn-primary:focus-visible{outline:2px solid #1B2233;outline-offset:2px;}"
+    },
+    {
+      "name": "Dialog Button",
+      "kind": "button",
+      "refersTo": "button-dialog",
+      "description": "Every other dialog button: field fill with a hairline.",
+      "html": "<button class=\"ds-btn-plain\">Cancel</button>",
+      "css": ".ds-btn-plain{min-width:120px;height:32px;border:1px solid #DAD6CC;border-radius:4px;background:#FFFFFF;color:#1B2233;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;cursor:pointer;} .ds-btn-plain:hover{background:#F3F3F3;} .ds-btn-plain:active{background:#E9E9E9;} .ds-btn-plain:focus-visible{outline:2px solid #1B2233;outline-offset:2px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Windows 11 TextBox: hairline at rest, 2px accent underline while typing.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search RustExplorer\">",
+      "css": ".ds-input{width:260px;height:32px;box-sizing:border-box;padding:5px 10px;border:1px solid #DAD6CC;border-radius:4px;background:#FFFFFF;color:#1B2233;font-family:Bahnschrift,'Segoe UI Variable','Segoe UI',sans-serif;font-size:14px;} .ds-input::placeholder{color:#555B69;} .ds-input:hover{background:#FAFAFA;} .ds-input:focus{outline:0;box-shadow:inset 0 -2px 0 #1E5BC6;}"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch-on",
+      "description": "Windows 11 ToggleSwitch, 40x20, accent when on.",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" checked><span></span></label>",
+      "css": ".ds-switch input{position:absolute;opacity:0;} .ds-switch span{display:inline-block;position:relative;width:40px;height:20px;box-sizing:border-box;border:1px solid #555B69;border-radius:10px;} .ds-switch span::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#555B69;transition:left .15s;} .ds-switch input:checked+span{background:#1E5BC6;border-color:#1E5BC6;} .ds-switch input:checked+span::after{left:23px;background:#FFFFFF;} .ds-switch:hover span{background-color:rgba(0,0,0,0.04);} .ds-switch input:checked:hover+span{background:#1A4FAD;} .ds-switch input:focus-visible+span{outline:2px solid #1B2233;outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Transit Map",
+    "overview": "Every folder path is a transit line with its stations. The window is a metro diagram on enamel: a midnight-navy frame (title bar, route bar, folder tree, status bar) that is the same in both looks, and inside it the panes in the look's own ground, porcelain in Jasny (light) and navy-black in Ciemny (dark). A path is drawn once, as a line in its drive's colour with a white station per folder, in the route bar and again in the tree; the panes carry their own lines under their tab strips. Explorer users keep every gesture; what changes is that \"where am I\" reads as a route.\n\nThe system is dense and flat, sized like Windows 11 (28px rows, 32px controls, 36px title bar). Depth comes from three tones, not shadows: navy frame, pane strip, content ground. Colour is reserved for lines and meaning (drive, pane, recent, hidden, error); chrome itself stays ink on ground.\n\nAll colour lives in `crates/rx-core/src/palette.rs` as three `Palette` sets (LIGHT, DARK, SHELL) and in `src/theme.rs` (`drive_line`, `station`). UI code reads `pal()`, never a hex of its own, except the painted file-kind icons, which carry their own fixed colours in `paint_icon`.",
+    "keyCharacteristics": [
+      "Navy enamel frame in both looks; the look only changes the panes, preview and dialogs.",
+      "One path, one line: a drive's colour in the route bar and the tree alike.",
+      "Panes told apart by a 4px line (cobalt left or only, scarlet right), the live pane at full strength.",
+      "White station dots; the current folder is the interchange roundel.",
+      "Bahnschrift (DIN) at 400 and 600; rank by weight, not size.",
+      "Every text colour pair is held to 4.5:1 by a unit test."
+    ],
+    "rules": [
+      {
+        "name": "The Enamel Frame Rule",
+        "body": "The title, route and status bars and the folder tree are drawn on the navy in both looks: their panels fill with `shell_fill()` and their contents run inside `on_shell()`. Panes, preview, dialogs and menus take the look. A menu opened from a navy bar returns to the look only because its body starts with `let _g = menu_style(ui);`; drop the guard and the menu paints in shell colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Path, One Line Rule",
+        "body": "A drive's line colour is the same wherever its path is drawn (route bar and tree), and drive colours never stand in for a pane; cobalt and scarlet belong to the panes alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Live Line Rule",
+        "body": "The pane commands go to shows its line at full strength; the other pane's line is multiplied to 45%. There is no accent wash, bar or underline beyond that line.",
+        "section": "colors"
+      },
+      {
+        "name": "The 4.5 Rule",
+        "body": "Every text colour against every ground it is drawn on is listed in `text_contrast_at_least_4_5` for all three sets and must reach 4.5:1. A new text/ground pair goes into that table in the same change. Line and station colours are strokes, not text, and are not tested; never set text in them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rank by Weight Rule",
+        "body": "The file list has one text size (14px); what leads is set in 600, never larger. \"Where am I\" is semibold in the route bar and on the active tab.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Enamel Rule",
+        "body": "Nothing on the navy frame or in the panes casts a shadow. Only menus, dialogs and the drag card float.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Station Rule",
+        "body": "A stop is a white dot of radius 5 ringed by a 2.5px stroke of its line at radius 4 (`station()`). The current folder is the interchange roundel: a white disc of radius 8 with a 3px navy ring at radius 4.5. Lines are 5px in the route bar, 4px in the tree and under the tab strips. In the tree the line runs down the parent's column and turns into the child's column in one 45° step.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do put new colours into `Palette` in `palette.rs`, in all three sets (LIGHT, DARK, SHELL), and read them through `pal()`.",
+      "Do wrap anything drawn on the navy in `on_shell()` and fill its panel with `shell_fill()`.",
+      "Do start every menu body with `let _g = menu_style(ui);` and keep the guard for the whole body.",
+      "Do add each new text/ground pair to `text_contrast_at_least_4_5`.",
+      "Do draw any path with `drive_line()` and any stop with `station()`, so the route bar and the tree stay one line.",
+      "Do keep station targets 40x24 and adjacent, with no gaps between a name and its station.",
+      "Do keep names of files created or changed in the last 3 hours (`RECENT_SECS`) in green text; a badge or a coloured date alone is not enough.",
+      "Do keep the hidden-file count always in the status bar, red while files are hidden, toggled by one click.",
+      "Do keep \"Create .bak copy\" in the right-click menu and on Ctrl+B, not on the toolbar."
+    ],
+    "donts": [
+      "Don't paint the bars or the tree in the look's colours, or the file list in navy in the light look.",
+      "Don't give a drive the cobalt or scarlet pane lines, or a pane a drive colour.",
+      "Don't set text in a line or station colour; they are stroke colours and are not contrast-tested.",
+      "Don't bring back chevron separators in the route bar, the accent stripe on the tree's current row, or the accent wash and bar on the active pane's strip.",
+      "Don't add a second text size to the file list; rank with the 600 weight.",
+      "Don't add shadows to the frame, panes or tabs."
+    ]
+  }
+}

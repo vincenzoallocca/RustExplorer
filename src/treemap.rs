@@ -222,7 +222,7 @@ impl App {
             }
         }
         resp.context_menu(|ui| {
-            menu_style(ui);
+            let _g = menu_style(ui);
             let Some((path, dir)) = self.tmap_menu.first().cloned() else {
                 ui.close();
                 return;
@@ -250,7 +250,7 @@ impl App {
             }
             for p in above {
                 ui.menu_button(format!("{}  {}", ic::CHEV_R, name(&p)), |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     if menu_item(ui, ic::OPEN, t!("treemap.open"), "") {
                         self.pending.push(Act::Goto(p.clone()));
                     }

@@ -794,10 +794,10 @@ impl eframe::App for App {
         self.modal_loops(&ctx);
         self.keys(&ctx);
 
-        let bar = |m: Margin| egui::Frame::new().fill(pal().bar).inner_margin(m);
-        // three surface levels (bar: title and status, pane: working layer, content) told
-        // apart by hairlines in pal().line, so the window does not run together into one grey block
-        egui::Panel::top("menu").frame(bar(Margin { left: 6, right: 0, top: 0, bottom: 0 })).show_separator_line(true).show(ui, |ui| {
+        // the frame of the transit map: title, route and status bars and the tree in navy enamel
+        // (on_shell) in both looks, the panes inside it in the look's own colours
+        let bar = |m: Margin| egui::Frame::new().fill(shell_fill()).inner_margin(m);
+        egui::Panel::top("menu").frame(bar(Margin { left: 6, right: 0, top: 0, bottom: 0 })).show_separator_line(false).show(ui, |ui| {
             // empty parts of the menu bar act as the title bar: drag to move, double-click to maximise
             let title = ui.interact(ui.max_rect(), ui.scope_id().with("titlebar"), Sense::click_and_drag());
             if title.drag_started() {
@@ -807,28 +807,28 @@ impl eframe::App for App {
                 let max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
             }
-            self.menu_bar(ui);
+            on_shell(ui, |ui| self.menu_bar(ui));
         });
-        egui::Panel::top("nav").frame(egui::Frame::new().fill(pal().pane).inner_margin(Margin::symmetric(8, 6))).show_separator_line(true).show(ui, |ui| self.nav_bar(ui));
-        egui::Panel::bottom("status").frame(bar(Margin::symmetric(12, 4))).show_separator_line(true).show(ui, |ui| self.status_bar(ui));
+        egui::Panel::top("nav").frame(bar(Margin { left: 8, right: 8, top: 4, bottom: 10 })).show_separator_line(false).show(ui, |ui| on_shell(ui, |ui| self.nav_bar(ui)));
+        egui::Panel::bottom("status").frame(bar(Margin::symmetric(12, 4))).show_separator_line(false).show(ui, |ui| on_shell(ui, |ui| self.status_bar(ui)));
         // a narrow window (a snap zone) gives its width to the list: the side panes are only left
         // out, so they come back as set once the window widens
         let wide = ui.available_width();
         if wide >= NARROW[0] {
             egui::Panel::left("tree")
-                .frame(egui::Frame::new().fill(pal().pane).inner_margin(Margin { left: 4, right: 2, top: 4, bottom: 2 }))
-                .show_separator_line(true)
+                .frame(bar(Margin { left: 4, right: 2, top: 4, bottom: 2 }))
+                .show_separator_line(false)
                 .resizable(true)
                 .default_size(270.0)
                 .size_range(160.0..=500.0)
-                .show(ui, |ui| self.tree(ui));
+                .show(ui, |ui| on_shell(ui, |ui| self.tree(ui)));
         } else {
             // (its keys would otherwise go on moving through rows nobody sees)
             self.tree_focus = None;
         }
         if self.show_preview && wide >= NARROW[1] {
             egui::Panel::right("preview")
-                .frame(egui::Frame::new().fill(pal().pane).inner_margin(Margin::same(8)))
+                .frame(egui::Frame::new().fill(pal().field).inner_margin(Margin::same(8)))
                 .show_separator_line(true)
                 .resizable(true)
                 .default_size(300.0)
@@ -1002,11 +1002,13 @@ impl eframe::App for App {
             }
         }
         resize_edges(&ctx);
-        // a visible ring on the widget reached with Tab (only TextEdit takes focus on click)
+        // a visible ring on the widget reached with Tab (only TextEdit takes focus on click), in
+        // ink and ground both, so it shows on the navy bars as on the panes
         if !ctx.text_edit_focused() {
             if let Some(r) = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)) {
                 let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("focus")));
                 p.rect_stroke(r.rect.expand(1.0), cr(5.0), Stroke::new(2.0, pal().text), StrokeKind::Outside);
+                p.rect_stroke(r.rect.expand(3.0), cr(7.0), Stroke::new(1.0, pal().content), StrokeKind::Outside);
             }
         }
         for a in std::mem::take(&mut self.pending) {

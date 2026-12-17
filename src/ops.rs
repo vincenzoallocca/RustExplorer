@@ -167,8 +167,10 @@ impl App {
             .gap(6.0)
             .width(PANEL_W)
             .accessible_name(t!("ops_panel.title"))
-            .frame(egui::Frame::popup(ui.style()).inner_margin(Margin::symmetric(12, 10)))
+            .frame(egui::Frame::popup(&ui.ctx().global_style()).inner_margin(Margin::symmetric(12, 10)))
             .show(|ui| {
+                // opened from the navy status bar, drawn in the look's colours
+                let _g = off_shell();
                 ui.set_width(PANEL_W - 24.0);
                 ui.spacing_mut().item_spacing.y = 4.0;
                 ui.horizontal(|ui| {
