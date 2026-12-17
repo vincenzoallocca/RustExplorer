@@ -1002,11 +1002,13 @@ impl eframe::App for App {
             }
         }
         resize_edges(&ctx);
-        // a visible ring on the widget reached with Tab (only TextEdit takes focus on click)
+        // a visible ring on the widget reached with Tab (only TextEdit takes focus on click), in
+        // ink and ground both, so it shows on the navy bars as on the panes
         if !ctx.text_edit_focused() {
             if let Some(r) = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)) {
                 let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("focus")));
                 p.rect_stroke(r.rect.expand(1.0), cr(5.0), Stroke::new(2.0, pal().text), StrokeKind::Outside);
+                p.rect_stroke(r.rect.expand(3.0), cr(7.0), Stroke::new(1.0, pal().content), StrokeKind::Outside);
             }
         }
         for a in std::mem::take(&mut self.pending) {

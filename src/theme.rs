@@ -712,6 +712,12 @@ pub(crate) fn named(r: &Response, role: egui::Role, name: &str) {
 pub(crate) fn menu_style(ui: &mut Ui) -> Ground {
     ui.spacing_mut().button_padding = vec2(12.0, 6.0);
     ui.set_min_width(220.0);
+    off_shell()
+}
+
+/// The look's colours for a popup opened from a navy bar (its Area has the look's egui style);
+/// keep the result for the popup's whole body.
+pub(crate) fn off_shell() -> Ground {
     Ground(SHELL.swap(false, AO::Relaxed))
 }
 

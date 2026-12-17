@@ -210,10 +210,8 @@ mod tests {
             ];
             for (bg_name, bg, texts) in pairs {
                 for &(t_name, t) in texts {
-                    // the light look stays as it was, with three known shortfalls: Explorer's grey of
-                    // hidden files (3.4:1 on white, 2.7:1 selected), VirusTotal's orange (4.3:1) and
-                    // the accent on a selected toggle (4.47:1)
-                    if name == "jasny" && (t_name == "faded" || t_name == "warn" || (t_name, bg_name) == ("accent", "sel")) {
+                    // one known shortfall: in the light look hidden files keep Explorer's grey
+                    if name == "jasny" && t_name == "faded" {
                         continue;
                     }
                     let c = contrast(t, bg);

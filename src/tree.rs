@@ -26,6 +26,11 @@ impl App {
         let row = rect.shrink2(vec2(4.0, 1.0));
         if current {
             p.rect_filled(row, cr(4.0), pal().nav_sel);
+            // a current folder off the way's line (Ten komputer, a pin, before the places are read)
+            // has no roundel: an outline tells it from a hovered row
+            if !way {
+                p.rect_stroke(row, cr(4.0), Stroke::new(1.0, pal().accent), StrokeKind::Inside);
+            }
         } else if resp.hovered() {
             p.rect_filled(row, cr(4.0), pal().row_hover);
         }

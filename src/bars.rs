@@ -448,7 +448,8 @@ impl App {
             let (rect, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
             let edit_mode = self.addr_edit.is_some();
             // the route lies on the bar itself; the box shows while typed in or pointed at
-            if edit_mode || resp.hovered() {
+            // (contains_pointer: hovered() is false over the crumbs, which sit on top of the box)
+            if edit_mode || resp.contains_pointer() {
                 ui.painter().rect_filled(rect, cr(4.0), pal().field);
             }
             if edit_mode {
