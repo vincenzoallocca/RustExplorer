@@ -92,6 +92,7 @@ public static class Probe {
         Func<AutomationElement, bool> mine = w => w.Current.ClassName == "CabinetWClass" && w.Current.Name.StartsWith(name);
         AutomationElement old;
         while ((old = Top(mine)) != null) { Close(old); Thread.Sleep(300); }
+        var before = new System.Collections.Generic.HashSet<int>(Process.GetProcessesByName("explorer").Select(x => x.Id));
         var sw = Stopwatch.StartNew();
         Process.Start("explorer.exe", "\"" + dir + "\"");
         AutomationElement win;
@@ -103,7 +104,14 @@ public static class Probe {
             while (!AnyNameCounts(bar, n, "")) Check(sw, "list");
             return new[] { shown, sw.Elapsed.TotalMilliseconds };
         } finally {
+            int host = -1;
+            try { host = win.Current.ProcessId; } catch { }
             Close(win);
+            // the window gets an explorer.exe of its own (/factory), which stays after the window
+            // closes: 24 runs left ~400 MB behind. Only that process, never the shell's (there before)
+            if (host > 0 && !before.Contains(host)) {
+                try { var p = Process.GetProcessById(host); if (!p.WaitForExit(1000)) p.Kill(); } catch { }
+            }
         }
     }
 
