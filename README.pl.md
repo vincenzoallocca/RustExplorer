@@ -13,6 +13,8 @@ szukanie po nazwie na wszystkich dyskach lokalnych w milisekundach i mapa tego, 
 
 <sub>Przenośny EXE ~19 MB · przycisk go pobiera · bez podpisu cyfrowego ([pierwsze uruchomienie](#pobierz-i-uruchom))</sub>
 
+<a href="#otwieranie-folderu-w-porównaniu-z-eksploratorem-plików"><img src="docs/bench-pl.svg" width="760" alt="Otwarcie folderu, aż widać wszystkie pliki, mediana z 5 prób: 1000 plików w 0,59 s w RustExplorer wobec 1,42 s w Eksploratorze plików (2,4 razy szybciej), 10 000 plików w 0,64 s wobec 1,40 s (2,2 razy), 50 000 plików w 0,75 s wobec 1,52 s (2,0 razy)"></a>
+
 [![Najnowsze wydanie](https://img.shields.io/github/v/release/vincenzoallocca/RustExplorer?label=wydanie&color=1E6FD9)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
 [![Data wydania](https://img.shields.io/github/release-date/vincenzoallocca/RustExplorer?label=wydano)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
 [![CI](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml)
@@ -231,6 +233,24 @@ Pomiar na laptopie z AMD Ryzen 7 8840HS, zintegrowaną grafiką Radeon 780M i je
 
 Na zintegrowanej karcie pamięć grafiki jest zwykłym RAM-em procesu, więc większość z tych 113 MB to
 sterownik grafiki: samo puste okno egui zajmuje prawie tyle samo. Szczegóły w [Pod maską](#pod-maską).
+
+### Otwieranie folderu w porównaniu z Eksploratorem plików
+
+Od uruchomienia programu do chwili, gdy pasek stanu liczy wszystkie pliki w folderze: mediana z 5 prób,
+w nawiasie najszybsza i najwolniejsza.
+
+| Plików w folderze | RustExplorer | Eksplorator plików | |
+|---|---|---|---|
+| 1000 | **0,59 s** (0,56–0,65) | 1,42 s (1,34–1,49) | **2,4× szybciej** |
+| 10 000 | **0,64 s** (0,60–0,72) | 1,40 s (1,37–1,45) | **2,2× szybciej** |
+| 50 000 | **0,75 s** (0,72–0,90) | 1,52 s (1,50–1,67) | **2,0× szybciej** |
+
+Pomiar na komputerze stacjonarnym z Intel Core i5-8400 i Windows 11 23H2; foldery zawierają pliki
+tekstowe po 1 KB na dysku twardym SATA, odczytane raz przed próbami, więc oba programy mają je w pamięci
+podręcznej dysku. Oba mierzone tak samo, z zewnątrz, przez UI Automation ([`scripts/bench-vs-explorer.ps1`](scripts/bench-vs-explorer.ps1)).
+Każda próba RustExplorer uruchamia własny proces (zimny start), a Eksplorator plików otwiera okno
+w procesie powłoki, który już działa. Samo okno pojawia się w obu mniej więcej tak samo szybko
+(0,51–0,67 s wobec 0,66–0,69 s); różnica jest w tym, jak szybko są w nim pliki.
 
 ## Prywatność w skrócie
 

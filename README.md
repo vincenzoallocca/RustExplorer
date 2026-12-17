@@ -13,6 +13,8 @@ a file-name search across every local drive in milliseconds, and a map of what f
 
 <sub>Portable ~19 MB EXE · the button downloads it · not code-signed ([first run](#download-and-first-run))</sub>
 
+<a href="#opening-a-folder-compared-with-file-explorer"><img src="docs/bench-en.svg" width="760" alt="Opening a folder until every file is listed, median of 5 runs: 1,000 files in 0.59 s in RustExplorer against 1.42 s in File Explorer (2.4 times faster), 10,000 files in 0.64 s against 1.40 s (2.2 times), 50,000 files in 0.75 s against 1.52 s (2.0 times)"></a>
+
 [![Latest release](https://img.shields.io/github/v/release/vincenzoallocca/RustExplorer?label=release&color=1E6FD9)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
 [![Release date](https://img.shields.io/github/release-date/vincenzoallocca/RustExplorer?label=released)](https://github.com/vincenzoallocca/RustExplorer/releases/latest)
 [![CI](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/vincenzoallocca/RustExplorer/actions/workflows/ci.yml)
@@ -230,6 +232,24 @@ went from and to the same drive, and the search covers that single drive).
 
 On an integrated GPU, graphics memory is ordinary process RAM, so most of the 113 MB is the graphics
 driver: an empty egui window alone takes almost as much. Details in [Under the hood](#under-the-hood).
+
+### Opening a folder, compared with File Explorer
+
+From the start of the program until its status bar counts every file in the folder: the median of 5 runs,
+the fastest and slowest in brackets.
+
+| Files in the folder | RustExplorer | File Explorer | |
+|---|---|---|---|
+| 1,000 | **0.59 s** (0.56–0.65) | 1.42 s (1.34–1.49) | **2.4× faster** |
+| 10,000 | **0.64 s** (0.60–0.72) | 1.40 s (1.37–1.45) | **2.2× faster** |
+| 50,000 | **0.75 s** (0.72–0.90) | 1.52 s (1.50–1.67) | **2.0× faster** |
+
+Measured on a desktop with an Intel Core i5-8400 and Windows 11 23H2; the folders hold 1 KB text files
+on a SATA hard disk, read once before the runs, so both programs find them in the disk cache. Both are
+timed the same way, from outside, through UI Automation ([`scripts/bench-vs-explorer.ps1`](scripts/bench-vs-explorer.ps1)).
+Every RustExplorer run starts its own process (a cold start), while File Explorer opens its window
+in the shell's process, which is already running. The window itself appears about as soon in both
+(0.51–0.67 s against 0.66–0.69 s); the difference is how soon the files are in it.
 
 ## Privacy at a glance
 
