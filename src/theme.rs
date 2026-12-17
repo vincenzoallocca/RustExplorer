@@ -86,17 +86,76 @@ pub(crate) mod ic {
 pub(crate) type Pal = rx_core::palette::Palette<Color32>;
 
 static DARK: AtomicBool = AtomicBool::new(false);
-static PALS: std::sync::LazyLock<[Pal; 2]> =
-    std::sync::LazyLock::new(|| [rx_core::palette::LIGHT, rx_core::palette::DARK].map(|p| p.map(|c| Color32::from_rgb(c[0], c[1], c[2]))));
+/// Drawing one of the navy bars (on_shell), outside the menus opened from them (menu_style).
+static SHELL: AtomicBool = AtomicBool::new(false);
+static PALS: std::sync::LazyLock<[Pal; 3]> = std::sync::LazyLock::new(|| {
+    [rx_core::palette::LIGHT, rx_core::palette::DARK, rx_core::palette::SHELL].map(|p| p.map(|c| Color32::from_rgb(c[0], c[1], c[2])))
+});
 
 /// The colours of the look on screen: free functions draw too, so one global set, which
-/// follow_theme() switches with egui's theme.
+/// follow_theme() switches with egui's theme, and on_shell() to the navy bars' set.
 pub(crate) fn pal() -> &'static Pal {
-    &PALS[DARK.load(AO::Relaxed) as usize]
+    &PALS[if SHELL.load(AO::Relaxed) { 2 } else { DARK.load(AO::Relaxed) as usize }]
 }
 
 pub(crate) fn dark() -> bool {
-    DARK.load(AO::Relaxed)
+    DARK.load(AO::Relaxed) || SHELL.load(AO::Relaxed)
+}
+
+/// Puts back the set pal() gave before, when dropped.
+#[must_use]
+pub(crate) struct Ground(bool);
+
+impl Drop for Ground {
+    fn drop(&mut self) {
+        SHELL.store(self.0, AO::Relaxed);
+    }
+}
+
+/// Draws `add` on the navy enamel (title, route and status bars, folder tree) in either look:
+/// its own egui visuals and pal() set. Menus opened in it are back on the look (menu_style).
+pub(crate) fn on_shell<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let mut s = (**ui.style()).clone();
+    s.visuals = egui::Visuals::dark();
+    visuals_of(&mut s.visuals, true, &PALS[2]);
+    ui.set_style(s);
+    let _g = Ground(SHELL.swap(true, AO::Relaxed));
+    add(ui)
+}
+
+/// The navy of the bars, for their panels' frames (built before on_shell runs).
+pub(crate) fn shell_fill() -> Color32 {
+    PALS[2].bar
+}
+
+/// Each drive's own line colour, the same in the route bar and the tree: C: amber, D: green and
+/// on; never the panes' cobalt or scarlet. Not a drive (a network share): the bars' grey.
+pub(crate) fn drive_line(p: &Path) -> Color32 {
+    const LINES: [Color32; 6] = [
+        Color32::from_rgb(0xF2, 0xA9, 0x00),
+        Color32::from_rgb(0x2F, 0xA8, 0x5E),
+        Color32::from_rgb(0xA0, 0x74, 0xE6),
+        Color32::from_rgb(0x1F, 0xAE, 0xAE),
+        Color32::from_rgb(0xE8, 0x64, 0xA4),
+        Color32::from_rgb(0xF0, 0x7D, 0x2E),
+    ];
+    let s = p.to_string_lossy();
+    match s.as_bytes() {
+        [l, b':', ..] if l.is_ascii_alphabetic() => LINES[(l.to_ascii_uppercase().wrapping_sub(b'C') as usize) % LINES.len()],
+        _ => PALS[2].dim,
+    }
+}
+
+/// A station on a transit line: a white dot ringed in the line's colour; the current one is the
+/// interchange roundel (white, a navy ring inside).
+pub(crate) fn station(p: &Painter, c: egui::Pos2, line: Color32, here: bool) {
+    if here {
+        p.circle_filled(c, 8.0, Color32::WHITE);
+        p.circle_stroke(c, 4.5, Stroke::new(3.0, PALS[2].bar));
+    } else {
+        p.circle_filled(c, 5.0, Color32::WHITE);
+        p.circle_stroke(c, 4.0, Stroke::new(2.5, line));
+    }
 }
 
 /// A hover or press fill over any surface: black on the light look, white (a little stronger,
@@ -443,6 +502,15 @@ pub(crate) fn setup_style(ctx: &egui::Context) {
         fonts.font_data.insert("segoe_sb".into(), Arc::new(egui::FontData::from_owned(b)));
         semibold.insert(0, "segoe_sb".into());
     }
+    // the lettering is Bahnschrift, the DIN of railway signs (in Windows since 10 1709), at its
+    // Regular and SemiBold weights; Segoe stays behind it for any letter it lacks
+    if let Some(b) = load("bahnschrift.ttf") {
+        let weight = |w: f32| egui::FontTweak { coords: egui::epaint::text::VariationCoords::new([(b"wght", w)]), ..Default::default() };
+        fonts.font_data.insert("din".into(), Arc::new(egui::FontData::from_owned(b.clone()).tweak(weight(400.0))));
+        fonts.font_data.insert("din_sb".into(), Arc::new(egui::FontData::from_owned(b).tweak(weight(600.0))));
+        fonts.families.get_mut(&prop).unwrap().insert(0, "din".into());
+        semibold.insert(0, "din_sb".into());
+    }
     fonts.families.insert(FontFamily::Name("semibold".into()), semibold);
     let mut icons = fonts.families[&prop].clone();
     if let Some(b) = load("SegoeIcons.ttf").or_else(|| load("segmdl2.ttf")) {
@@ -492,7 +560,13 @@ fn style_of(ctx: &egui::Context, theme: egui::Theme, p: &Pal) {
             fade: egui::style::ScrollFadeStyle { strength: 0.0, size: 0.0 },
             ..egui::style::ScrollStyle::thin()
         };
-        let v = &mut s.visuals;
+        visuals_of(&mut s.visuals, dark, p);
+    });
+}
+
+/// egui's colours from a set: the look's, or the navy bars' (on_shell).
+fn visuals_of(v: &mut egui::Visuals, dark: bool, p: &Pal) {
+    {
         v.panel_fill = p.content;
         v.window_fill = p.field;
         v.extreme_bg_color = p.field;
@@ -523,7 +597,7 @@ fn style_of(ctx: &egui::Context, theme: egui::Theme, p: &Pal) {
             w.corner_radius = cr(4.0);
             w.expansion = 0.0;
         }
-    });
+    }
 }
 
 /// Minimise, maximise/restore and close, drawn inside the menu bar (the window has no Windows frame).
@@ -633,10 +707,12 @@ pub(crate) fn named(r: &Response, role: egui::Role, name: &str) {
     r.widget_info(|| egui::WidgetInfo::labeled(role, r.enabled(), name));
 }
 
-/// Windows 11 menu spacing, shared by the menu bar and the context menus.
-pub(crate) fn menu_style(ui: &mut Ui) {
+/// Windows 11 menu spacing, shared by the menu bar and the context menus. Keep the result for
+/// the menu's whole body: a menu opened from a navy bar is drawn in the look's colours.
+pub(crate) fn menu_style(ui: &mut Ui) -> Ground {
     ui.spacing_mut().button_padding = vec2(12.0, 6.0);
     ui.set_min_width(220.0);
+    Ground(SHELL.swap(false, AO::Relaxed))
 }
 
 /// A menu item with its shortcut right-aligned, as in Windows menus.

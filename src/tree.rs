@@ -3,9 +3,10 @@
 use super::*;
 
 impl App {
-    /// One row; `open`: it shows folders below it (the arrow points down). Returns `open`.
+    /// One row; `open`: it shows folders below it (the arrow points down); `way`: a stop on the
+    /// way to the current folder, drawn as a station on its line. Returns `open`.
     #[allow(clippy::too_many_arguments)] // what one row of the tree is; a struct for it would be built per call
-    pub(crate) fn tree_row(&mut self, ui: &mut Ui, id: &Path, label: &str, kind: Kind, depth: usize, expandable: bool, target: Option<&Path>, bookmark: bool, open: bool) -> bool {
+    pub(crate) fn tree_row(&mut self, ui: &mut Ui, id: &Path, label: &str, kind: Kind, depth: usize, expandable: bool, target: Option<&Path>, bookmark: bool, way: bool, open: bool) -> bool {
         let h = 28.0;
         let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::CLICK);
         named(&resp, egui::Role::TreeItem, label);
@@ -25,7 +26,6 @@ impl App {
         let row = rect.shrink2(vec2(4.0, 1.0));
         if current {
             p.rect_filled(row, cr(4.0), pal().nav_sel);
-            p.rect_filled(Rect::from_min_size(row.min + vec2(0.0, (h - 16.0) / 2.0), vec2(3.0, 16.0)), cr(1.5), pal().accent);
         } else if resp.hovered() {
             p.rect_filled(row, cr(4.0), pal().row_hover);
         }
@@ -35,7 +35,19 @@ impl App {
         // 12px a level, as Windows 11, so deep folders keep room for their names
         let x = rect.left() + 10.0 + depth as f32 * 12.0;
         let chev = Rect::from_min_size(pos2(x, rect.top()), vec2(16.0, h));
-        if expandable {
+        if way {
+            // the stops on the way are open, so their station stands where the arrow would; the
+            // line comes down the parent's column and takes one 45° step into this one
+            let c = pos2(chev.center().x, rect.center().y);
+            let line = drive_line(&self.tabs[self.cur].path);
+            let at = egui::Id::unique("tree_station");
+            if let Some(prev) = ui.data(|d| d.get_temp::<egui::Pos2>(at)) {
+                let pts = vec![prev + vec2(0.0, 5.0), pos2(prev.x, (c.y - (c.x - prev.x)).max(prev.y + 5.0)), c];
+                p.add(egui::Shape::line(pts, Stroke::new(4.0, line)));
+            }
+            ui.data_mut(|d| d.insert_temp(at, c));
+            station(p, c, line, current);
+        } else if expandable {
             p.text(chev.center(), Align2::CENTER_CENTER, if open { ic::CHEV_D } else { ic::CHEV_R }, icon_font(10.0), pal().dim);
         }
         paint_icon(p, Rect::from_min_size(pos2(x + 20.0, rect.center().y - 8.0), vec2(16.0, 16.0)), kind);
@@ -66,7 +78,7 @@ impl App {
             let t = t.to_path_buf();
             let pending = &mut self.pending;
             resp.context_menu(|ui| {
-                menu_style(ui);
+                let _g = menu_style(ui);
                 if menu_item(ui, ic::OPEN, t!("bars.cmd.open"), "") {
                     pending.push(Act::Goto(t.clone()));
                 }
@@ -96,7 +108,7 @@ impl App {
         let on_way = way && here != path && here.starts_with(path);
         let all = self.tree_open.contains(path) || (on_way && self.tree_full);
         let known_empty = self.tree_kids.get(path).is_some_and(|k| k.is_empty());
-        if !self.tree_row(ui, path, label, kind, depth, !known_empty || on_way, Some(path), bookmark, all || on_way) || depth >= 30 {
+        if !self.tree_row(ui, path, label, kind, depth, !known_empty || on_way, Some(path), bookmark, way, all || on_way) || depth >= 30 {
             return;
         }
         let next = on_way.then(|| here.ancestors().find(|a| a.parent() == Some(path)).map(Path::to_path_buf)).flatten();
@@ -183,6 +195,8 @@ impl App {
             None => g == 2 && here.starts_with(p),
         };
         self.tree_rows.clear();
+        // the way's line starts afresh at its first station
+        ui.data_mut(|d| d.remove::<egui::Pos2>(egui::Id::unique("tree_station")));
         // Kosz stays at the foot (one row, the hairline above it and a little air); Ustawienia are in Plik
         let foot = 28.0 + 13.0 + 4.0;
         egui::ScrollArea::vertical().auto_shrink(false).min_scrolled_height(0.0).max_height((ui.available_height() - foot).max(0.0)).show(ui, |ui| {
@@ -191,7 +205,7 @@ impl App {
             let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("C:\\"));
             // an id of its own: the home folder's path would also open C:\Users\<name> under its drive
             let wg = PathBuf::from("::home");
-            if self.tree_row(ui, &wg, t!("tree.home"), Kind::Home, 0, true, Some(&home), false, self.tree_open.contains(&wg)) {
+            if self.tree_row(ui, &wg, t!("tree.home"), Kind::Home, 0, true, Some(&home), false, false, self.tree_open.contains(&wg)) {
                 for (p, name, k) in self.known.clone() {
                     self.tree_dir(ui, &p, &name, k, 1, false, way(0, &p));
                 }
@@ -204,7 +218,7 @@ impl App {
             group_line(ui);
             let bm = PathBuf::from("::zakladki");
             let top = ui.cursor().top();
-            if self.tree_row(ui, &bm, t!("tree.bookmarks"), Kind::Star, 0, true, None, false, self.tree_open.contains(&bm)) {
+            if self.tree_row(ui, &bm, t!("tree.bookmarks"), Kind::Star, 0, true, None, false, false, self.tree_open.contains(&bm)) {
                 for p in self.bookmarks.clone() {
                     let name = self.dname(&p);
                     // a bookmark to Pobrane, Pulpit… keeps that place's icon; one in a cloud folder shows the cloud
@@ -219,7 +233,7 @@ impl App {
             self.bookmark_drop_zone(ui, zone);
             group_line(ui);
             let pc = PathBuf::from(PC);
-            if self.tree_row(ui, &pc, t!("pc.this"), Kind::Computer, 0, true, Some(&pc), false, self.tree_open.contains(&pc)) {
+            if self.tree_row(ui, &pc, t!("pc.this"), Kind::Computer, 0, true, Some(&pc), false, false, self.tree_open.contains(&pc)) {
                 for (p, name, net) in self.drives.clone() {
                     self.tree_dir(ui, &p, &name, if net { Kind::NetDrive } else { Kind::Drive }, 1, false, way(2, &p));
                 }

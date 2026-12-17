@@ -78,7 +78,7 @@ impl App {
             // every top-level entry is a menu_item: the Fluent glyph where the context menus use
             // one, an empty 16px column otherwise, so labels start at one edge in every menu
             let r = ui.menu_button(t!("bars.menu.file"), |ui| {
-                menu_style(ui);
+                let _g = menu_style(ui);
                 let groups: [&[(&str, &str, &str, Act)]; 4] = [
                     &[(ic::ADD, t!("bars.cmd.new_tab"), "Ctrl+T", Act::NewTab(None)), (ic::CLOSE, t!("bars.cmd.close_tab"), "Ctrl+W", Act::CloseTab(cur))],
                     &[(ic::NEW_FOLDER, t!("bars.cmd.new_folder"), "Ctrl+Shift+N", Act::NewFolder)],
@@ -103,13 +103,13 @@ impl App {
                 // preferences kept between starts; what changes the view on screen is in Widok
                 let title = (egui::AtomExt::atom_size(icon(ic::SETTINGS, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("bars.file.settings")));
                 ui.menu_button(title, |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     // in both languages, so it is found in either; the next frame is drawn in it, the
                     // tray menu is renamed, every row (also of results, which no refresh reads again)
                     // gets its type name in it, and the folders are read again; the layout stores it (lang=)
                     let title = (egui::AtomExt::atom_size(icon(ic::GLOBE, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("main.settings.language")));
                     ui.menu_button(title, |ui| {
-                        menu_style(ui);
+                        let _g = menu_style(ui);
                         for l in rx_core::i18n::Lang::ALL {
                             if check_item(ui, ic::BULLET, rx_core::i18n::lang() == l, l.name(), "") && rx_core::i18n::lang() != l {
                                 rx_core::i18n::set_lang(l);
@@ -169,7 +169,7 @@ impl App {
             });
             self.menus[0] = r.response.id;
             let r = ui.menu_button(t!("bars.menu.edit"), |ui| {
-                menu_style(ui);
+                let _g = menu_style(ui);
                 // enabled only with something to take back, named after it
                 let undo = self.undo.top().map(|u| u.label());
                 if ui.add_enabled_ui(undo.is_some(), |ui| menu_item(ui, ic::UNDO, undo.as_deref().unwrap_or(t!("bars.edit.undo")), "Ctrl+Z")).inner {
@@ -195,7 +195,7 @@ impl App {
             });
             self.menus[1] = r.response.id;
             let r = ui.menu_button(t!("bars.menu.view"), |ui| {
-                menu_style(ui);
+                let _g = menu_style(ui);
                 // WinUI menu: a bullet marks the view mode, a check mark each switch that is on
                 for (m, l) in [(ViewMode::Details, t!("bars.view.details")), (ViewMode::Thumbs, t!("bars.view.thumbs")), (ViewMode::DetailsThumbs, t!("bars.view.details_thumbs"))] {
                     if check_item(ui, ic::BULLET, self.view == m, l, "") {
@@ -238,7 +238,7 @@ impl App {
                 ui.separator();
                 let title = (egui::AtomExt::atom_size(icon(ic::THEME, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("bars.view.theme")));
                 ui.menu_button(title, |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     use egui::ThemePreference as T;
                     for (t, l) in [(T::System, t!("bars.view.theme_system")), (T::Light, t!("bars.view.theme_light")), (T::Dark, t!("bars.view.theme_dark"))] {
                         if check_item(ui, ic::BULLET, self.theme == t, l, "") {
@@ -250,13 +250,13 @@ impl App {
             });
             self.menus[2] = r.response.id;
             let r = ui.menu_button(t!("bars.menu.tools"), |ui| {
-                menu_style(ui);
+                let _g = menu_style(ui);
                 // as WizTree: what takes the disk, biggest first, with the map of tiles below;
                 // asks for the scope: the whole drive or the folder on screen
                 // the same 16px icon column as menu_item
                 let title = (egui::AtomExt::atom_size(icon(ic::PIE, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("bars.tools.space")));
                 ui.menu_button(title, |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     let here = self.tabs[cur].path.clone();
                     let pc = is_pc(&here);
                     let drive = here.ancestors().last().map(Path::to_path_buf).filter(|_| !pc);
@@ -369,7 +369,7 @@ impl App {
                 };
                 ui.add_enabled_ui(files, |ui| {
                     let (r, _) = egui::containers::menu::MenuButton::from_button(drop(ic::SORT, t!("bars.tool.sort"))).ui(ui, |ui| {
-                        menu_style(ui);
+                        let _g = menu_style(ui);
                         let t = &mut self.tabs[cur];
                         let was = (t.sort, t.asc);
                         for (c, l) in [(Col::Name, t!("list.col.name")), (Col::Size, t!("list.col.size")), (Col::Type, t!("list.col.type")), (Col::Modified, t!("list.col.modified"))] {
@@ -394,7 +394,7 @@ impl App {
                     named(&r, egui::Role::Button, t!("bars.tool.sort"));
                 });
                 let (r, _) = egui::containers::menu::MenuButton::from_button(drop(ic::GRID, t!("bars.tool.view"))).ui(ui, |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     // Ten komputer has one layout, as the status bar's view buttons show
                     ui.add_enabled_ui(files, |ui| {
                         for (m, l) in [(ViewMode::Details, t!("bars.view.details")), (ViewMode::Thumbs, t!("bars.view.thumbs")), (ViewMode::DetailsThumbs, t!("bars.view.details_thumbs"))] {
@@ -447,9 +447,12 @@ impl App {
             let w = if search { ui.available_width() - search_w - 82.0 } else { ui.available_width() };
             let (rect, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
             let edit_mode = self.addr_edit.is_some();
-            ui.painter().rect_filled(rect, cr(4.0), pal().field);
-            ui.painter().rect_stroke(rect, cr(4.0), Stroke::new(1.0, pal().line), StrokeKind::Inside);
+            // the route lies on the bar itself; the box shows while typed in or pointed at
+            if edit_mode || resp.hovered() {
+                ui.painter().rect_filled(rect, cr(4.0), pal().field);
+            }
             if edit_mode {
+                ui.painter().rect_stroke(rect, cr(4.0), Stroke::new(1.0, pal().line), StrokeKind::Inside);
                 ui.painter().line_segment([rect.left_bottom() + vec2(2.0, -1.0), rect.right_bottom() + vec2(-2.0, -1.0)], Stroke::new(2.0, pal().accent));
             }
             // refresh at the box's right end, where Windows 11 Explorer has it
@@ -467,7 +470,7 @@ impl App {
             let over = if edit_mode { 0.0 } else { (ui.data(|d| d.get_temp::<f32>(wid)).unwrap_or(0.0) - body.width()).max(0.0) };
             let mut inner = ui.new_child(UiBuilder::new().max_rect(body.with_min_x(body.min.x - over)).layout(Layout::left_to_right(Align::Center)));
             inner.set_clip_rect(body.intersect(ui.clip_rect()));
-            // one path, not scattered words: no gap between segments, 6px padding, 16px chevrons
+            // one route: no gap between a stop's name and its station, whose 40px target the line runs through
             inner.spacing_mut().item_spacing.x = 0.0;
             inner.spacing_mut().button_padding = vec2(6.0, 2.0);
             if let Some(text) = &mut self.addr_edit {
@@ -486,29 +489,29 @@ impl App {
                 let path = self.tabs[self.cur].path.clone();
                 let mut chain: Vec<PathBuf> = if is_pc(&path) { vec![] } else { path.ancestors().map(Path::to_path_buf).collect() };
                 chain.reverse();
+                // the path as a transit line in its drive's colour, from the computer (the depot):
+                // each folder a stop, its station dot after its name, the current one the roundel
+                let line = drive_line(&path);
+                // each stop's rect, and whether it is a station dot (the line runs through those)
+                let mut stops: Vec<(Rect, bool)> = Vec::new();
                 let (ir, iresp) = inner.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
                 paint_icon(inner.painter(), ir.shrink(1.0), Kind::Computer);
+                stops.push((ir, false));
+                inner.add_space(12.0);
                 if iresp.on_hover_text(t!("pc.this")).clicked() {
                     self.pending.push(Act::Goto(PathBuf::from(PC)));
                 }
-                let chev = |ui: &mut Ui| {
-                    ui.add_sized(vec2(16.0, 24.0), egui::Label::new(icon(ic::CHEV_R, 12.0).color(pal().dim)));
-                };
-                // the current folder in semibold, ancestors regular, so "where am I" leads the path
+                // the current folder in semibold white, the stops before it regular, so "where am I" leads
                 let here = |s: String| RichText::new(s).family(FontFamily::Name("semibold".into())).color(pal().text);
                 if is_pc(&path) {
-                    chev(&mut inner);
-                    inner.add_space(6.0);
                     inner.label(here(t!("pc.this").into()));
-                }
-                if !chain.is_empty() {
-                    chev(&mut inner);
                 }
                 let last = chain.len().saturating_sub(1);
                 for (k, p) in chain.into_iter().enumerate() {
                     let name = self.dname(&p);
-                    let text = if k == last { here(name) } else { RichText::new(name).color(pal().text) };
+                    let text = if k == last { here(name) } else { RichText::new(name).color(pal().dim) };
                     let r = inner.add(egui::Button::new(text).min_size(vec2(0.0, 24.0)).sense(Sense::click_and_drag()));
+                    stops.push((r.rect, false));
                     // dragged onto Zakładki in the tree, the folder becomes a bookmark (as a browser's address)
                     if r.drag_started_by(egui::PointerButton::Primary) {
                         r.dnd_set_drag_payload(DraggedPath(p.clone()));
@@ -516,12 +519,12 @@ impl App {
                     if r.clicked() {
                         self.pending.push(Act::Goto(p.clone()));
                     }
-                    // the separator after a folder lists its subfolders, as in Explorer; a 16x24
-                    // target framed only on hover
-                    let b = egui::Button::new(icon(ic::CHEV_R, 12.0).color(pal().dim)).min_size(vec2(16.0, 24.0)).frame_when_inactive(false);
+                    // the station after a folder lists its subfolders, as Explorer's chevron does; a
+                    // 40x24 target framed only on hover (a near miss opens the menu, not typing), its dot painted below
+                    let b = egui::Button::new("").min_size(vec2(40.0, 24.0)).frame_when_inactive(false);
                     inner.spacing_mut().button_padding = vec2(2.0, 2.0);
                     let (r, _) = egui::containers::menu::MenuButton::from_button(b).ui(&mut inner, |ui| {
-                        menu_style(ui);
+                        let _g = menu_style(ui);
                         let kids = self.kids(&p, ui.ctx());
                         // read on another thread: the menu fills when they come
                         if kids.is_empty() {
@@ -539,6 +542,21 @@ impl App {
                     });
                     inner.spacing_mut().button_padding = vec2(6.0, 2.0);
                     named(&r, egui::Role::Button, t!("bars.nav.subfolders"));
+                    stops.push((r.rect, true));
+                }
+                let pnt = inner.painter();
+                let y = body.center().y;
+                for w in stops.windows(2) {
+                    let ((a, a_dot), (b, b_dot)) = (w[0], w[1]);
+                    let x0 = if a_dot { a.center().x } else { a.right() };
+                    let x1 = if b_dot { b.center().x } else { b.left() };
+                    pnt.hline(x0..=x1, y, Stroke::new(5.0, line));
+                }
+                let n = stops.len();
+                for (k, (r, dot)) in stops.into_iter().enumerate() {
+                    if dot {
+                        station(pnt, pos2(r.center().x, y), line, k + 1 == n);
+                    }
                 }
                 let used = inner.min_rect().width();
                 if ui.data(|d| d.get_temp::<f32>(wid)) != Some(used) {
@@ -612,9 +630,8 @@ impl App {
         let tab_h = 32.0;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            // the hairline under the strip; both callers inset the strip by 8px
+            // both callers inset the strip by 8px
             let strip = ui.max_rect().expand2(vec2(8.0, 0.0));
-            ui.painter().hline(strip.x_range(), strip.top() + tab_h - 0.5, Stroke::new(1.0, pal().line));
             let ids: Vec<usize> = (0..self.tabs.len()).filter(|&i| side.is_none_or(|s| self.tabs[i].side == s)).collect();
             let n = self.tabs.len();
             for &i in &ids {
@@ -627,9 +644,9 @@ impl App {
                 // the inactive pane's tab is only outlined, so the white card marks the active pane
                 let card = if self.inactive_pane { pal().pane } else { pal().content };
                 let active = is_shown && !self.inactive_pane;
-                // one active-tab look in both layouts: semibold accent label + accent underline
+                // one active-tab look in both layouts: semibold label in full ink on the white card
                 let (col, font) = if active {
-                    (pal().accent, FontId::new(14.0, FontFamily::Name("semibold".into())))
+                    (pal().text, FontId::new(14.0, FontFamily::Name("semibold".into())))
                 } else {
                     (pal().dim, FontId::proportional(14.0))
                 };
@@ -653,12 +670,6 @@ impl App {
                     let top = CornerRadius { nw: 8, ne: 8, sw: 0, se: 0 };
                     p.rect_filled(rect, top, card);
                     p.rect_stroke(rect, top, Stroke::new(1.0, pal().line), StrokeKind::Inside);
-                    // open at the bottom, so the tab flows into the list
-                    p.hline((rect.left() + 1.0)..=(rect.right() - 1.0), rect.bottom() - 0.5, Stroke::new(1.0, card));
-                    // the tab commands go to: the single-pane tab or the active pane's tab
-                    if !self.inactive_pane {
-                        p.hline((rect.left() + 8.0)..=(rect.right() - 8.0), rect.bottom() - 1.0, Stroke::new(2.0, pal().accent));
-                    }
                 } else if resp.hovered() {
                     p.rect_filled(rect.shrink(2.0), cr(4.0), shade(10));
                 }
@@ -709,7 +720,7 @@ impl App {
                 }
                 let pending = &mut self.pending;
                 resp.context_menu(|ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     // through `plus`, so the caller puts the tab in the right pane
                     if menu_item(ui, ic::ADD, t!("bars.cmd.new_tab"), "Ctrl+T") {
                         plus = true;
@@ -728,6 +739,11 @@ impl App {
             if r.on_hover_text(t!("bars.tab.new_tip")).clicked() {
                 plus = true;
             }
+            // the pane's transit line under its tabs, which stand on it: cobalt for the left (or
+            // only) pane, scarlet for the right; the pane the commands go to at full strength
+            let line = if side == Some(1) { pal().line_b } else { pal().line_a };
+            let line = if self.inactive_pane { line.gamma_multiply(0.45) } else { line };
+            ui.painter().hline(strip.x_range(), strip.top() + tab_h - 2.0, Stroke::new(4.0, line));
         });
         (clicked, plus)
     }

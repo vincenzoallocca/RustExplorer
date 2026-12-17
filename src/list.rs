@@ -172,7 +172,7 @@ impl App {
         let pending = &mut self.pending;
         let has_clip = !self.clip.is_empty() || self.clip_files;
         popup.show(|ui| {
-            menu_style(ui);
+            let _g = menu_style(ui);
             // only while the menu is open: is_inside asks the disk
             let own = !archive::is_inside(&path);
             let mut item = |ui: &mut Ui, glyph: &str, label: &str, key: &str, a: Act| {
@@ -222,7 +222,7 @@ impl App {
             if link.is_some() || placeholder {
                 let title = (egui::AtomExt::atom_size(icon(ic::CLOUD, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(link.unwrap_or(t!("list.menu.cloud"))));
                 ui.menu_button(title, |ui| {
-                    menu_style(ui);
+                    let _g = menu_style(ui);
                     if link.is_some() {
                         item(ui, ic::LINK, t!("list.menu.copy_link"), "", Act::CloudLink(path.clone()));
                     }
@@ -273,7 +273,7 @@ impl App {
         let mut view = None;
         let cur_view = self.view;
         popup.show(|ui| {
-            menu_style(ui);
+            let _g = menu_style(ui);
             let mut item = |ui: &mut Ui, glyph: &str, label: &str, key: &str, a: Act| {
                 if menu_item(ui, glyph, label, key) {
                     pending.push(a);
@@ -554,7 +554,7 @@ impl App {
                     let popup = self.popup_for(&resp, kbd, rect.left_bottom() + vec2(32.0, 0.0));
                     let pending = &mut self.pending;
                     popup.show(|ui| {
-                        menu_style(ui);
+                        let _g = menu_style(ui);
                         if menu_item(ui, ic::OPEN, t!("bars.cmd.open"), "") {
                             pending.push(Act::Goto(r.clone()));
                         }
@@ -1006,17 +1006,11 @@ impl App {
                 // tab strip
                 // the same 4px top and 8px sides as the single-pane strip
                 let strip = Rect::from_min_size(rect.min, vec2(rect.width(), 36.0));
-                // where commands go: the active pane's tab strip washed with accent under a 3px
-                // accent bar across the whole pane (filled, not a stroke, so it stays 3px at any scale), its tab the white
-                // card with an accent underline and its header labels at full ink; the inactive
-                // pane's tab only outlined, tab text, header and selection grey, its rows at full
+                // where commands go: the active pane's line under its tabs at full strength (tabs_bar),
+                // its tab the card in full ink and its header labels at full ink; the inactive
+                // pane's line at half, tab text, header and selection grey, its rows at full
                 // contrast so it does not look disabled (the status bar names the pane)
-                let p = ui.painter();
-                p.rect_filled(strip, cr(0.0), pal().pane);
-                if is_active {
-                    p.rect_filled(strip, cr(0.0), pal().accent.gamma_multiply(0.07));
-                    p.rect_filled(Rect::from_min_size(rect.min, vec2(rect.width(), 3.0)), cr(0.0), pal().accent);
-                }
+                ui.painter().rect_filled(strip, cr(0.0), pal().pane);
                 let tabs = Rect::from_min_max(strip.min + vec2(8.0, 4.0), strip.max - vec2(8.0, 0.0));
                 self.inactive_pane = !is_active;
                 let (c, plus) = ui.scope_builder(UiBuilder::new().max_rect(tabs), |ui| self.tabs_bar(ui, Some(side), idx)).inner;
@@ -1061,7 +1055,7 @@ impl App {
 /// choice is saved with the widths; Nazwa always shows.
 fn columns_menu(widths: &mut [f32; 4], resp: &Response) {
     resp.context_menu(|ui| {
-        menu_style(ui);
+        let _g = menu_style(ui);
         for (k, label) in [t!("list.col.size"), t!("list.col.type"), t!("list.col.modified"), t!("list.col.attrs")].into_iter().enumerate() {
             let on = widths[k] > 0.0;
             if check_item(ui, ic::CHECK, on, label, "") {
