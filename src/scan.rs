@@ -248,7 +248,7 @@ impl App {
         let had = *had;
         let (mut save, mut remove, mut cancel) = (false, false, false);
         let r = egui::Modal::new(egui::Id::unique("klucz_virustotal")).frame(dialog_frame()).show(ctx, |ui| {
-            ui.set_width(460.0);
+            dialog_width(ui, 460.0);
             dialog_body(ui, |ui| {
                 ui.label(RichText::new(t!("scan.key.title")).heading());
                 ui.add_space(6.0);
@@ -260,7 +260,7 @@ impl App {
                 }
                 ui.add_space(8.0);
                 let hint = if had { t!("scan.key.hint_new") } else { t!("scan.key.hint") };
-                let e = ui.add(egui::TextEdit::singleline(text).password(true).hint_text(hint).desired_width(f32::INFINITY));
+                let e = ui.add(egui::TextEdit::singleline(text).password(true).align(Align2::LEFT_CENTER).hint_text(hint).desired_width(f32::INFINITY));
                 if !e.has_focus() && !e.lost_focus() {
                     e.request_focus();
                 }

@@ -71,7 +71,7 @@ impl From<String> for Fail {
 
 /// Unpacks `archive` into `dest`, a folder this call creates (it must not exist yet, so two jobs
 /// never share one), with `password` for an encrypted one. Returns how many files were written
-/// and how many entries were skipped as unsafe. A failure, or a panic in a decoder, removes the
+/// and how many entries were skipped (unsafe names, links). A failure, or a panic in a decoder, removes the
 /// folder again.
 pub fn extract(archive: &Path, dest: &Path, password: Option<&str>, progress: Progress) -> Result<(usize, usize), Fail> {
     std::fs::create_dir(dest).map_err(|e| format!("{}: {e}", dest.display()))?;
@@ -153,13 +153,49 @@ type Map<'a> = &'a dyn Fn(&Path) -> Option<PathBuf>;
 /// Unpacks the entries `map` places; returns the files written and the entries passed by. A panic
 /// in a decoder is an error, not a crash.
 fn run(archive: &Path, map: Map, password: Option<&str>, progress: Progress) -> Result<(usize, usize), Fail> {
+    let (mark, placed) = (web_mark(archive), std::cell::RefCell::new(std::collections::BTreeSet::new()));
+    let map = &|n: &Path| {
+        let p = map(n);
+        if mark.is_some() {
+            placed.borrow_mut().extend(p.clone());
+        }
+        p
+    };
     let go = std::panic::AssertUnwindSafe(|| match ext(archive).as_str() {
         "zip" => extract_zip(archive, map, password, progress),
         "7z" => extract_7z(archive, map, password, progress),
         "rar" => extract_rar(archive, map, password, progress),
         e => Err(Fail::Other(t!("rx_archive.unsupported", ext = e))),
     });
-    std::panic::catch_unwind(go).unwrap_or_else(|_| Err(Fail::Other(t!("rx_archive.damaged_stopped").into())))
+    let r = std::panic::catch_unwind(go).unwrap_or_else(|_| Err(Fail::Other(t!("rx_archive.damaged_stopped").into())));
+    if let (Ok(_), Some(mark)) = (&r, &mark) {
+        placed.borrow().iter().filter(|p| p.is_file()).for_each(|p| set_web_mark(p, mark));
+    }
+    r
+}
+
+/// The stream where Windows notes that a file came from the internet.
+fn web_stream(p: &Path) -> PathBuf {
+    let mut s = p.as_os_str().to_owned();
+    s.push(":Zone.Identifier");
+    s.into()
+}
+
+/// The "from the internet" mark of a file, if it has one. What is unpacked from it gets it too, or
+/// SmartScreen and Office's Protected View would not see where a program or document came from.
+fn web_mark(p: &Path) -> Option<Vec<u8>> {
+    std::fs::read(web_stream(p)).ok()
+}
+
+/// Best effort: FAT drives and most shares have no streams.
+fn set_web_mark(p: &Path, mark: &[u8]) {
+    // writing the stream touches the file's date
+    let when = std::fs::metadata(p).and_then(|m| m.modified());
+    if std::fs::write(web_stream(p), mark).is_ok() {
+        if let (Ok(t), Ok(f)) = (when, File::options().write(true).open(p)) {
+            let _ = f.set_modified(t);
+        }
+    }
 }
 
 /// An entry's name as '/'-separated parts, or None when unpacking would refuse it (inside()).
@@ -585,6 +621,27 @@ fn extract_rar(archive: &Path, map: Map,password: Option<&str>, progress: Progre
         Ok(Box::new(Counted(create_new(&path)?, done.clone())))
     })
     .map_err(fail)?;
+    // rars passes by links without a word: a file stored as a reference to an identical one, or a
+    // hard link, is copied from that one; other links count as skipped
+    for m in members.iter().filter(|m| m.meta.is_redirection) {
+        let from = match &m.detail {
+            rars::ArchiveMemberDetail::Rar50Plus { redirection: Some(r), .. } if matches!(r.redirection_type, 4 | 5) => placed(&r.target_name),
+            _ => None,
+        };
+        // shortcut: unpacking one such file alone, without the one it refers to, skips it; unpack
+        // that one too when someone needs it
+        match (from.filter(|f| f.is_file()), placed(&m.meta.name)) {
+            (Some(from), Some(to)) => {
+                if let Some(parent) = to.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                }
+                io::copy(&mut File::open(&from).map_err(|e| e.to_string())?, &mut create_new(&to).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", to.display()))?;
+                files += 1;
+                dates.extend(m.meta.file_time.and_then(|t| rar_time(t, rar5)).map(|t| (to, t)));
+            }
+            _ => skipped += 1,
+        }
+    }
     progress(total, total);
     for (p, t) in dates {
         if let Ok(f) = File::options().write(true).open(&p) {
@@ -952,7 +1009,11 @@ pub fn update(archive: &Path, change: &Change, progress: Progress) -> Result<Vec
     let synced = |()| File::options().write(true).open(&tmp).and_then(|f| f.sync_all()).map_err(|e| format!("{}: {e}", tmp.display()));
     let r = std::panic::catch_unwind(go)
         .unwrap_or_else(|_| Err(t!("rx_archive.internal").into()))
-        .and_then(synced)
+        .and_then(|()| {
+            // the new file takes the archive's place, and its mark
+            web_mark(archive).iter().for_each(|m| set_web_mark(&tmp, m));
+            synced(())
+        })
         .and_then(|()| std::fs::rename(&tmp, archive).map_err(|e| format!("{}: {e}", archive.display())));
     if r.is_err() {
         let _ = std::fs::remove_file(&tmp);
@@ -1096,7 +1157,9 @@ pub fn convert(archive: &Path, dest: &Path, password: Option<&str>, progress: Pr
         if skipped > 0 {
             return Err(Fail::Other(t!("rx_archive.bad_names_copy", n = skipped)));
         }
-        pack(&items_of(&dir), &dir, dest, &mut |d, t| progress(t + d, t * 2)).map_err(Fail::Other)
+        let files = pack(&items_of(&dir), &dir, dest, &mut |d, t| progress(t + d, t * 2)).map_err(Fail::Other)?;
+        web_mark(archive).iter().for_each(|m| set_web_mark(dest, m));
+        Ok(files)
     });
     let _ = std::fs::remove_dir_all(&dir);
     r
@@ -1118,6 +1181,42 @@ mod tests {
         std::fs::write(root.join("Dokumenty/Żółw.txt"), "zażółć gęślą jaźń".repeat(100)).unwrap();
         std::fs::write(root.join("raport.csv"), b"a;b\n1;2\n").unwrap();
         vec![root.join("Dokumenty"), root.join("raport.csv")]
+    }
+
+    #[test]
+    fn a_rar_file_stored_as_a_reference_is_unpacked_too() {
+        let d = tmp("rarlinks");
+        let rar = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/links.rar");
+        // a.txt, b.txt (a reference to a.txt), c.txt (a symbolic link: left out, and counted)
+        assert_eq!(extract(&rar, &d.join("x"), None, &mut |_, _| {}), Ok((2, 1)));
+        assert_eq!(std::fs::read(d.join("x/a.txt")).unwrap(), b"same content");
+        assert_eq!(std::fs::read(d.join("x/b.txt")).unwrap(), b"same content");
+        // a copy that would lack the link is refused
+        assert!(convert(&rar, &d.join("k.zip"), None, &mut |_, _| {}).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_mark_of_a_download_goes_to_what_is_unpacked() {
+        let d = tmp("mark");
+        let items = sample(&d);
+        for kind in ["zip", "7z"] {
+            let arc = d.join(format!("p.{kind}"));
+            pack(&items, &d, &arc, &mut |_, _| {}).unwrap();
+            let mark = b"[ZoneTransfer]\r\nZoneId=3\r\n";
+            set_web_mark(&arc, mark);
+            let plain = std::fs::metadata(d.join("raport.csv")).unwrap().modified().unwrap();
+            extract(&arc, &d.join(kind), None, &mut |_, _| {}).unwrap();
+            let got = d.join(kind).join("raport.csv");
+            assert_eq!(web_mark(&got).as_deref(), Some(&mark[..]), "{kind}");
+            let moved = std::fs::metadata(&got).unwrap().modified().unwrap();
+            assert!(moved.duration_since(plain).unwrap_or_else(|e| e.duration()).as_secs() <= 2, "{kind}: the date changed");
+            // and stays on the archive after a change to it
+            update(&arc, &Change::NewFolder { into: String::new() }, &mut |_, _| {}).unwrap();
+            assert_eq!(web_mark(&arc).as_deref(), Some(&mark[..]), "{kind}");
+        }
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

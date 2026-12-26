@@ -70,14 +70,14 @@ pub fn rgba(n: u32) -> Vec<u8> {
     out
 }
 
-/// Sizes drawn for the small pictures of the .ico (the 256 one is the PNG given to [`ico`]).
-const ICO_SIZES: [u32; 8] = [16, 20, 24, 32, 40, 48, 64, 128];
+/// Sizes drawn for the small pictures of the .ico (128 and 256 are the PNGs given to [`ico`]).
+const ICO_SIZES: [u32; 7] = [16, 20, 24, 32, 40, 48, 64];
 
-/// A Windows .ico with every size the shell asks for (16…128 as 32-bit bitmaps, 256 as the given
-/// PNG): with only the 256 picture the taskbar could end up with the blank icon.
-pub fn ico(png: &[u8]) -> Vec<u8> {
+/// A Windows .ico with every size the shell asks for (16…64 as 32-bit bitmaps, 128 and 256 as the
+/// given PNGs): with only the 256 picture the taskbar could end up with the blank icon.
+pub fn ico(png128: &[u8], png256: &[u8]) -> Vec<u8> {
     let mut pics: Vec<(u32, Vec<u8>)> = ICO_SIZES.iter().map(|&n| (n, dib(n))).collect();
-    pics.push((256, png.to_vec()));
+    pics.extend([(128, png128.to_vec()), (256, png256.to_vec())]);
     let mut v = vec![0, 0, 1, 0];
     v.extend((pics.len() as u16).to_le_bytes());
     let mut at = 6 + 16 * pics.len() as u32;
@@ -129,7 +129,7 @@ mod tests {
     #[test]
     fn the_ico_lists_every_size_where_its_picture_is() {
         let png = b"\x89PNG fake".to_vec();
-        let v = super::ico(&png);
+        let v = super::ico(&png, &png);
         let count = u16::from_le_bytes([v[4], v[5]]) as usize;
         assert_eq!(count, 9);
         let u32_at = |i: usize| u32::from_le_bytes([v[i], v[i + 1], v[i + 2], v[i + 3]]);
@@ -137,8 +137,8 @@ mod tests {
             let e = 6 + 16 * k;
             let (size, at) = (u32_at(e + 8) as usize, u32_at(e + 12) as usize);
             assert!(at + size <= v.len());
-            if k + 1 == count {
-                assert_eq!((v[e], &v[at..at + size]), (0, &png[..]));
+            if k + 2 >= count {
+                assert_eq!((v[e], &v[at..at + size]), (if k + 1 == count { 0 } else { 128 }, &png[..]));
             } else {
                 let n = v[e] as u32;
                 assert_eq!(u32_at(at + 4), n); // the bitmap's width

@@ -1,0 +1,4 @@
+# the linker that comes with Rust: links several times faster than Microsoft's
+# (cargo-xwin sets its own, which wins over this)
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"

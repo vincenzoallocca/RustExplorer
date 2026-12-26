@@ -368,10 +368,10 @@ flowchart LR
   time (1 on a hard disk), with progress in bytes. A move within a volume is a rename; between drives
   the source of each file that was copied and has not changed since goes once the copying ends (also
   after a cancel); after a copy error the source stays as it was.
-- **Thumbnails**: at most 500 textures; past that, the least recently drawn ones disappear. A thread
+- **Thumbnails**: at most 256 textures; past that, the least recently drawn ones disappear. A thread
   loads them in the order they were requested and skips tiles that have already left the screen. A
-  folder of 3000 files scrolled to the end in Thumbnails uses 141 MB of private memory (364 MB before
-  the limit), and a folder of 12,000 files levels off at about 185 MB.
+  folder of 4700 files scrolled to the end in Thumbnails uses 136 MB of private memory (155 MB with
+  the earlier limit of 500; GeForce GTX 1050 Ti).
 - **Clipboard, dragging and the Windows menu** (`rx-sys`: the `clip` and `menu` modules): Copy and
   Cut put the same data object on the clipboard as Explorer does (`CF_HDROP` with "Preferred
   DropEffect", `OleSetClipboard`, which survives closing the program), and dragging out hands it to

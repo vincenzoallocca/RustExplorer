@@ -110,8 +110,8 @@ actions.extracted_here:
   en: "Extracted here (files: %{files})"
   pl: "Wypakowano tutaj (plików: %{files})"
 actions.unsafe_skipped:
-  en: "; unsafe names skipped: %{n}"
-  pl: "; pominięte niebezpieczne nazwy: %{n}"
+  en: "; unsafe names or links skipped: %{n}"
+  pl: "; pominięte niebezpieczne nazwy lub łącza: %{n}"
 actions.archive_internal_error:
   en: stopped by an internal error
   pl: przerwano przez wewnętrzny błąd

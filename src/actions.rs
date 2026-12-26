@@ -222,6 +222,7 @@ impl App {
             _tray: tray.0,
             tray_rx: tray.1,
             quitting: false,
+            leaving: false,
             hidden: false,
             focus_pending: false,
             hwnd: 0,
@@ -236,7 +237,7 @@ impl App {
 
     /// Restores what save() wrote: zoom, columns, view, panels, split and open tabs.
     /// Window position/size and panel widths come back through eframe itself.
-    pub(crate) fn restore(&mut self, ctx: &egui::Context, text: &str, keep_start: bool) {
+    pub(crate) fn restore(&mut self, ctx: &egui::Context, text: &str) {
         let kv: HashMap<&str, &str> = text.lines().filter_map(|l| l.split_once('=')).collect();
         let num = |k: &str| kv.get(k).and_then(|v| v.parse::<f32>().ok());
         if let Some(z) = num("zoom").filter(|z| (0.5..=3.0).contains(z)) {
@@ -268,34 +269,32 @@ impl App {
         self.show_hidden = num("hidden") == Some(1.0);
         self.tree_full = num("fulltree") == Some(1.0);
         self.told_tray = num("traynote") == Some(1.0);
-        if !keep_start {
-            let sides: Vec<u8> = kv.get("sides").map(|v| v.split(',').map(|x| (x == "1") as u8).collect()).unwrap_or_default();
-            // one per tab, empty for an unpinned one (a layout from before pins has none)
-            let pins: Vec<Option<PathBuf>> = kv.get("pins").map(|v| v.split('|').map(|p| Some(PathBuf::from(p)).filter(|p| !p.as_os_str().is_empty())).collect()).unwrap_or_default();
-            // not asked of the disk here (a share that does not answer would hold the window back):
-            // a folder that is gone says so in its list
-            let tabs: Vec<(PathBuf, u8, Option<PathBuf>)> = kv
-                .get("tabs")
-                .map(|t| {
-                    t.split('|')
-                        .enumerate()
-                        .map(|(i, p)| (PathBuf::from(p), sides.get(i).copied().unwrap_or(0), pins.get(i).cloned().flatten()))
-                        .filter(|(p, ..)| !p.as_os_str().is_empty())
-                        .collect()
+        let sides: Vec<u8> = kv.get("sides").map(|v| v.split(',').map(|x| (x == "1") as u8).collect()).unwrap_or_default();
+        // one per tab, empty for an unpinned one (a layout from before pins has none)
+        let pins: Vec<Option<PathBuf>> = kv.get("pins").map(|v| v.split('|').map(|p| Some(PathBuf::from(p)).filter(|p| !p.as_os_str().is_empty())).collect()).unwrap_or_default();
+        // not asked of the disk here (a share that does not answer would hold the window back):
+        // a folder that is gone says so in its list
+        let tabs: Vec<(PathBuf, u8, Option<PathBuf>)> = kv
+            .get("tabs")
+            .map(|t| {
+                t.split('|')
+                    .enumerate()
+                    .map(|(i, p)| (PathBuf::from(p), sides.get(i).copied().unwrap_or(0), pins.get(i).cloned().flatten()))
+                    .filter(|(p, ..)| !p.as_os_str().is_empty())
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !tabs.is_empty() {
+            self.tabs = tabs
+                .into_iter()
+                .map(|(p, side, pin)| {
+                    let mut t = Tab::new(p);
+                    (t.side, t.pin) = (side, pin);
+                    t
                 })
-                .unwrap_or_default();
-            if !tabs.is_empty() {
-                self.tabs = tabs
-                    .into_iter()
-                    .map(|(p, side, pin)| {
-                        let mut t = Tab::new(p);
-                        (t.side, t.pin) = (side, pin);
-                        t
-                    })
-                    .collect();
-                self.cur = (num("cur").unwrap_or(0.0) as usize).min(self.tabs.len() - 1);
-                self.other = (num("other").unwrap_or(0.0) as usize).min(self.tabs.len() - 1);
-            }
+                .collect();
+            self.cur = (num("cur").unwrap_or(0.0) as usize).min(self.tabs.len() - 1);
+            self.other = (num("other").unwrap_or(0.0) as usize).min(self.tabs.len() - 1);
         }
         self.split = num("split") == Some(1.0);
         self.fix_panes();
@@ -379,7 +378,7 @@ impl App {
     /// The folders in `p` as last read. They are read on a thread of its own when not asked
     /// about since the last change on disk (a network folder may take seconds), and come as
     /// Msg::Kids; until then the tree shows what it had.
-    pub(crate) fn kids(&mut self, p: &Path, ctx: &egui::Context) -> Vec<PathBuf> {
+    pub(crate) fn kids(&mut self, p: &Path, ctx: &egui::Context) -> Arc<Vec<PathBuf>> {
         if !self.tree_asked.contains_key(p) {
             let number = self.tree_asked.entry(p.to_path_buf()).or_default().ask();
             // hidden and system folders only with Ctrl+H, as the list shows hidden files
@@ -408,6 +407,16 @@ impl App {
             });
         }
         self.tree_kids.get(p).cloned().unwrap_or_default()
+    }
+
+    /// A dialog is open: it owns the keys, and nothing under it takes a drop.
+    pub(crate) fn dialog_open(&self) -> bool {
+        self.about || self.ask.is_some() || self.ask_pw.is_some() || self.ask_pack.is_some() || self.ask_vt_key.is_some()
+    }
+
+    /// The preview has room in a window (or its middle) this wide.
+    pub(crate) fn preview_fits(&self, wide: f32) -> bool {
+        wide >= NARROW[1] + if self.split { PANE_MORE } else { 0.0 }
     }
 
     pub(crate) fn save_bookmarks(&self) {
@@ -1145,7 +1154,11 @@ impl App {
                 ctx.copy_text(text.join("\r\n"));
                 self.msg = Some(t!("actions.path_copied").into());
             }
-            Act::Exit => self.quit(ctx),
+            Act::Exit => self.ask_quit(ctx),
+            Act::ExitCancel => {
+                self.leaving = true;
+                self.ops.list(false).iter().filter_map(|j| j.control.as_ref()).for_each(|c| c.cancel());
+            }
         }
     }
 
@@ -1294,7 +1307,7 @@ impl App {
         if let Some((x, y, _)) = sys::clip::pointer(self.hwnd) {
             let px = ctx.pixels_per_point();
             // a dialog or menu over the list: nothing under it takes the drop (no position matches)
-            let blocked = self.about || self.ask.is_some() || self.ask_pw.is_some() || self.ask_pack.is_some() || self.ask_vt_key.is_some() || crate::ops::popup_blocks(ctx);
+            let blocked = self.dialog_open() || crate::ops::popup_blocks(ctx);
             let at = if blocked { pos2(f32::NAN, f32::NAN) } else { shown.filter(|_| at_drop).unwrap_or(pos2(x as f32 / px, y as f32 / px)) };
             // a drag of ours that left the window and came back keeps its pane (a copy, as the cursor said: drop_moves_now)
             let d = own.filter(|d| at_drop && d.0 == paths).unwrap_or_else(|| Arc::new(Dragged(paths, usize::MAX, Kind::Folder)));
@@ -1415,8 +1428,7 @@ impl App {
             || sys::shell_working()
             || self.rename.is_some()
             || self.addr_edit.is_some()
-            || self.ask_pw.is_some()
-            || self.ask.is_some()
+            || self.dialog_open()
             || !self.arc_watch.is_empty();
         if !quiet || working {
             ctx.request_repaint_after(std::time::Duration::from_secs(30));
@@ -1566,7 +1578,7 @@ impl App {
                     if self.tree_asked.get_mut(&dir).is_some_and(|a| a.take(number).is_some()) {
                         self.tree_dim.retain(|d| d.parent() != Some(dir.as_path()));
                         self.tree_dim.extend(dim);
-                        self.tree_kids.insert(dir, kids);
+                        self.tree_kids.insert(dir, Arc::new(kids));
                     }
                 }
                 Msg::Disk(p, free, total) => {
@@ -1658,8 +1670,10 @@ impl App {
                 false
             }
         });
-        if thumbs.len() > THUMB_CAP {
-            let from = rx_core::keep_from(thumbs.values().map(|t| t.seen).collect(), THUMB_CAP, live);
+        // Szczegóły draws only the own icons of programs and shortcuts
+        let cap = if self.view == ViewMode::Details { 64 } else { THUMB_CAP };
+        if thumbs.len() > cap {
+            let from = rx_core::keep_from(thumbs.values().map(|t| t.seen).collect(), cap, live);
             thumbs.retain(|_, t| t.seen >= from);
         }
         // a file opened from an archive and saved since asks to go back into it: looked at every
@@ -1785,7 +1799,7 @@ impl App {
         // typing belongs to the text field; a button reached with Tab keeps only Enter and the
         // arrows, so one Tab press no longer switches every shortcut off
         // an open menu, the about box or the password dialog owns the keys (egui moves through a menu with the arrows)
-        if ctx.text_edit_focused() || self.about || self.ask_pw.is_some() || self.ask_pack.is_some() || self.ask.is_some() || crate::ops::popup_blocks(ctx) {
+        if ctx.text_edit_focused() || self.dialog_open() || crate::ops::popup_blocks(ctx) {
             return;
         }
         let widget_focus = ctx.memory(|m| m.focused());
@@ -1968,6 +1982,10 @@ impl App {
         }
         let n = t.view.len();
         if n == 0 {
+            return;
+        }
+        // finding the focused row walks the whole folder: only when a key asks for it
+        if !ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. }))) {
             return;
         }
         let cur = t.focus.as_ref().and_then(|f| t.view.iter().position(|&i| &t.all[i].path == f));

@@ -80,8 +80,8 @@ rx_archive.bad_names_change:
   en: "the archive has names Windows can't save (files: %{n}); a change would remove them"
   pl: "archiwum zawiera nazwy, których Windows nie zapisze (plików: %{n}); zmiana by je usunęła"
 rx_archive.bad_names_copy:
-  en: "the archive has names Windows can't save (files: %{n}); the copy would be incomplete"
-  pl: "archiwum zawiera nazwy, których Windows nie zapisze (plików: %{n}); kopia byłaby niepełna"
+  en: "the archive has names or links that can't be saved (files: %{n}); the copy would be incomplete"
+  pl: "archiwum zawiera nazwy lub łącza, których nie da się zapisać (plików: %{n}); kopia byłaby niepełna"
 rx_archive.bad_name:
   en: "bad name: %{name}"
   pl: "zła nazwa: %{name}"

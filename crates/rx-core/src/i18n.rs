@@ -4,7 +4,8 @@
 use std::fmt::Display;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-rust_i18n::i18n!("locales", fallback = "en");
+// EN and PL: (key, text) sorted by key, made from locales/*.yml by build.rs
+include!(concat!(env!("OUT_DIR"), "/texts.rs"));
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
@@ -89,18 +90,26 @@ pub fn tr_in(l: Lang, key: &'static str) -> &'static str {
 }
 
 fn lookup(l: Lang, key: &str) -> Option<&'static str> {
-    match _rust_i18n_try_translate(l.code(), key)? {
-        std::borrow::Cow::Borrowed(s) => Some(s),
-        // the tables are compiled in and lent out, never built
-        std::borrow::Cow::Owned(s) => Some(Box::leak(s.into_boxed_str())),
+    let find = |t: &'static [(&str, &'static str)]| t.binary_search_by_key(&key, |e| e.0).ok().map(|i| t[i].1);
+    match l {
+        Lang::En => find(EN),
+        Lang::Pl => find(PL).or_else(|| find(EN)),
     }
 }
 
 /// `text` with each `%{name}` replaced by its value.
 pub fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
-    let names: Vec<&str> = args.iter().map(|a| a.0).collect();
-    let values: Vec<String> = args.iter().map(|a| a.1.to_string()).collect();
-    rust_i18n::replace_patterns(text, &names, &values)
+    let (mut out, mut rest) = (String::with_capacity(text.len()), text);
+    // left to right, so a value that itself holds "%{…}" (a file's name) stays as it is
+    while let Some((before, name, after)) = rest.split_once("%{").and_then(|(b, r)| r.split_once('}').map(|(n, a)| (b, n, a))) {
+        out += before;
+        match args.iter().find(|a| a.0 == name) {
+            Some(a) => out += &a.1.to_string(),
+            None => out += &format!("%{{{name}}}"),
+        }
+        rest = after;
+    }
+    out + rest
 }
 
 /// The plural form of `n` in the chosen language: English `one`/`other`, Polish `one` (1),
@@ -139,7 +148,7 @@ mod tests {
     use std::path::Path;
 
     fn table(l: Lang) -> BTreeMap<String, String> {
-        _rust_i18n_backend().messages_for_locale(l.code()).unwrap().into_iter().map(|(k, v)| (k.into_owned(), v.into_owned())).collect()
+        if l == Lang::En { EN } else { PL }.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
     }
 
     /// Only the plural forms a language has may be missing from the other.
@@ -267,5 +276,8 @@ mod tests {
         set_lang(Lang::Pl);
         assert_eq!(t!("pc.this"), "Ten komputer");
         assert_eq!(t!("ago.min", m = 40), "40 min temu");
+        assert_eq!(fill("%{a} %{b} %{c}", &[("a", &"%{b}"), ("b", &1)]), "%{b} 1 %{c}");
+        set_lang(Lang::En);
+        assert_eq!(tr("actions.bad_name_chars"), "A name can't contain these characters: \\ / : * ? \" < > |");
     }
 }

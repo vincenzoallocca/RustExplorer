@@ -102,6 +102,9 @@ list.empty:
 list.no_match:
   en: No items match your search.
   pl: Brak elementów pasujących do wyszukiwania.
+list.no_match_filter:
+  en: No items match the name filter.
+  pl: Brak elementów pasujących do filtra nazw.
 
 # ---------- Ten komputer (Pojemność: preview.capacity) ----------
 list.pc.free:

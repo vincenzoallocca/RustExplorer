@@ -304,7 +304,7 @@ impl App {
         let ok = !bad && !differ && !(a.protect && a.pw.is_empty());
         let (mut go, mut cancel, mut enter) = (false, false, false);
         let r = egui::Modal::new(egui::Id::unique("spakuj")).frame(dialog_frame()).show(ctx, |ui| {
-            ui.set_width(520.0);
+            dialog_width(ui, 520.0);
             dialog_body(ui, |ui| {
                 ui.horizontal(|ui| {
                     let (tile, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
@@ -445,8 +445,9 @@ pub(crate) struct Watched {
     opened: std::time::Instant,
 }
 
-/// How long a copy opened from an archive is watched for saves (and holds off the update restart).
-const WATCH_FOR: std::time::Duration = std::time::Duration::from_secs(4 * 3600);
+/// How long a copy opened from an archive is watched for saves (and holds off the update restart):
+/// as long as clean_temp keeps it.
+const WATCH_FOR: std::time::Duration = std::time::Duration::from_secs(24 * 3600);
 
 fn modified(p: &Path) -> Option<SystemTime> {
     std::fs::metadata(p).and_then(|m| m.modified()).ok()

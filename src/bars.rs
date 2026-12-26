@@ -22,6 +22,7 @@ fn text_field(ui: &mut Ui, text: &mut String, width: f32, hint: String, lead: Op
                     .id(egui::Id::unique(id))
                     .frame(egui::Frame::NONE)
                     .margin(Margin::symmetric(2, 0))
+                    .align(Align2::LEFT_CENTER)
                     .hint_text(hint)
                     .desired_width(ui.available_width() - 30.0),
             );
@@ -414,12 +415,15 @@ impl App {
                 named(&r, egui::Role::Button, t!("bars.tool.view"));
             }
             // which build is running, at a glance (the owner asked for it up here), in the room the
-            // toolbar leaves, cut short in a narrow window; the build id on hover. Not selectable: a
+            // toolbar leaves, none when it does not fit whole (O programie has it too); the build id on hover. Not selectable: a
             // selectable label takes drags, and this is where the title bar is grabbed to move the window
             let (version, build) = update::version();
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(12.0);
-                ui.add(egui::Label::new(RichText::new(t!("bars.version", v = version)).size(12.0).color(pal().dim)).truncate().selectable(false)).on_hover_text(build);
+                let label = ui.painter().layout_no_wrap(t!("bars.version", v = version), FontId::proportional(12.0), pal().dim);
+                if label.size().x + 12.0 <= ui.available_width() {
+                    ui.add(egui::Label::new(label).selectable(false)).on_hover_text(build);
+                }
             });
         });
     }
@@ -475,7 +479,7 @@ impl App {
             inner.spacing_mut().item_spacing.x = 0.0;
             inner.spacing_mut().button_padding = vec2(6.0, 2.0);
             if let Some(text) = &mut self.addr_edit {
-                let r = inner.add(egui::TextEdit::singleline(text).frame(egui::Frame::NONE).desired_width(f32::INFINITY));
+                let r = inner.add(egui::TextEdit::singleline(text).frame(egui::Frame::NONE).align(Align2::LEFT_CENTER).desired_width(f32::INFINITY));
                 // lost_focus first: asked for focus before it, the box took it back from every click
                 // elsewhere, so editing never ended and no other field could be typed in
                 if r.lost_focus() {
@@ -533,10 +537,10 @@ impl App {
                             ui.add_enabled(false, egui::Button::new(if read { t!("bars.nav.no_subfolders") } else { t!("bars.cmd.loading") }));
                         }
                         egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
-                            for k in kids {
-                                let name = self.dname(&k);
+                            for k in kids.iter() {
+                                let name = self.dname(k);
                                 if cmd(ui, &name, "") {
-                                    self.pending.push(Act::Goto(k));
+                                    self.pending.push(Act::Goto(k.clone()));
                                 }
                             }
                         });
@@ -762,10 +766,12 @@ impl App {
             t!("bars.status.right_pane")
         };
         let (mut dirs, mut files, mut sd, mut sf, mut sb, mut tb) = (0, 0, 0, 0, 0u64, 0u64);
+        // no path is looked up any more once the whole selection is found
+        let mut left = t.sel.len();
         for &i in &t.view {
             let e = &t.all[i];
-            let s = t.sel.contains(&e.path);
-            if s {
+            if left > 0 && t.sel.contains(&e.path) {
+                left -= 1;
                 sb += e.size.unwrap_or(0);
                 if e.dir { sd += 1 } else { sf += 1 }
             }
@@ -857,7 +863,8 @@ impl App {
                 ui.add(egui::Separator::default().shrink(6.0));
                 ui.add_space(10.0);
                 // the same filled pill as the view modes; both panes work on Ten komputer too
-                if toggle_icon(ui, ic::PREVIEW, self.show_preview, true, t!("bars.view.preview"), t!("bars.view.preview_tip")) {
+                let fits = self.preview_fits(ui.ctx().content_rect().width());
+                if toggle_icon(ui, ic::PREVIEW, self.show_preview && fits, fits, t!("bars.view.preview"), t!("bars.view.preview_tip")) {
                     self.show_preview = !self.show_preview;
                 }
                 if toggle_icon(ui, ic::SPLIT, self.split, true, t!("bars.view.split"), t!("bars.view.split_tip")) {

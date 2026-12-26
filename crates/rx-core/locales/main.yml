@@ -169,6 +169,15 @@ tray.show:
 tray.exit:
   en: Exit
   pl: Zakończ
+tray.busy.title:
+  en: Files are still being worked on
+  pl: Trwa praca na plikach
+tray.busy.text:
+  en: "Exiting cancels copying and moving; packing and unpacking finish first. The program closes once they stop."
+  pl: "Zakończenie przerwie kopiowanie i przenoszenie; pakowanie i rozpakowywanie najpierw się dokończą. Program zamknie się, gdy ustaną."
+tray.busy.yes:
+  en: Cancel and exit
+  pl: Przerwij i zakończ
 tray.updated:
   en: "%{app} updated to %{v}"
   pl: "%{app} zaktualizowany do %{v}"

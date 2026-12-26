@@ -724,10 +724,33 @@ pub fn end_process(code: u32) -> ! {
     std::process::exit(code as i32)
 }
 
-/// Gives the process's idle pages back to Windows (they come back from the standby list on use).
-pub fn trim_memory() {
-    use windows::Win32::System::Threading::{GetCurrentProcess, SetProcessWorkingSetSize};
+/// One of Windows' own fonts, mapped rather than read: its pages are the file cache's, not private
+/// memory of the process. Mapped until the process ends. None: this Windows does not have it.
+pub fn system_font(name: &str) -> Option<&'static [u8]> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows::Win32::System::Memory::{CreateFileMappingW, MapViewOfFile, FILE_MAP_READ, PAGE_READONLY};
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    let file = std::fs::File::open(Path::new(&root).join("Fonts").join(name)).ok()?;
+    let len = usize::try_from(file.metadata().ok()?.len()).ok()?;
     unsafe {
+        let map = CreateFileMappingW(HANDLE(file.as_raw_handle()), None, PAGE_READONLY, 0, 0, None).ok()?;
+        let view = MapViewOfFile(map, FILE_MAP_READ, 0, 0, len);
+        // the view keeps the mapping alive
+        let _ = CloseHandle(map);
+        (!view.Value.is_null()).then(|| std::slice::from_raw_parts(view.Value as *const u8, len))
+    }
+}
+
+/// Gives the process's idle pages back to Windows (they come back from the standby list on use),
+/// after the heaps have let go of the free blocks they cache.
+pub fn trim_memory() {
+    use windows::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
+    use windows::Win32::System::Threading::{GetCurrentProcess, SetProcessWorkingSetSize};
+    // HEAP_OPTIMIZE_RESOURCES_INFORMATION as plain numbers: version 1, no flags
+    let heaps = [1u32, 0];
+    unsafe {
+        let _ = HeapSetInformation(None, HeapOptimizeResources, Some(heaps.as_ptr().cast()), std::mem::size_of_val(&heaps));
         let _ = SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
     }
 }

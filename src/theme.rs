@@ -489,35 +489,36 @@ pub(crate) fn paint_icon(p: &Painter, r: Rect, kind: Kind) {
 
 // ---------- drawing ----------
 pub(crate) fn setup_style(ctx: &egui::Context) {
-    let mut fonts = egui::FontDefinitions::default();
-    let load = |f: &str| std::fs::read(format!("C:\\Windows\\Fonts\\{f}")).ok();
-    let prop = FontFamily::Proportional;
-    // Segoe UI Variable is Windows 11's own UI font (its default instance is Regular); Windows 10 has only Segoe UI
-    if let Some(b) = load("SegUIVar.ttf").or_else(|| load("segoeui.ttf")) {
-        fonts.font_data.insert("segoe".into(), Arc::new(egui::FontData::from_owned(b)));
-        fonts.families.get_mut(&prop).unwrap().insert(0, "segoe".into());
-    }
-    let mut semibold = fonts.families[&prop].clone();
-    if let Some(b) = load("seguisb.ttf") {
-        fonts.font_data.insert("segoe_sb".into(), Arc::new(egui::FontData::from_owned(b)));
-        semibold.insert(0, "segoe_sb".into());
-    }
+    // Windows' own fonts, none in the EXE (egui's default_fonts is off)
+    let mut fonts = egui::FontDefinitions::empty();
+    let mut add = |name: &str, bytes: Option<&'static [u8]>, wght: Option<f32>| -> Vec<String> {
+        let Some(b) = bytes else { return vec![] };
+        // Bahnschrift (the one given a weight) has all its line gap below: 0.16 em down centres its capitals
+        let coords = wght.map(|w| egui::epaint::text::VariationCoords::new([(b"wght", w)])).unwrap_or_default();
+        let data = egui::FontData::from_static(b).tweak(egui::FontTweak { coords, y_offset_factor: if wght.is_some() { 0.16 } else { 0.0 }, ..Default::default() });
+        fonts.font_data.insert(name.into(), Arc::new(data));
+        vec![name.into()]
+    };
+    let load = sys::system_font;
     // the lettering is Bahnschrift, the DIN of railway signs (in Windows since 10 1709), at its
     // Regular and SemiBold weights; Segoe stays behind it for any letter it lacks
-    if let Some(b) = load("bahnschrift.ttf") {
-        let weight = |w: f32| egui::FontTweak { coords: egui::epaint::text::VariationCoords::new([(b"wght", w)]), ..Default::default() };
-        fonts.font_data.insert("din".into(), Arc::new(egui::FontData::from_owned(b.clone()).tweak(weight(400.0))));
-        fonts.font_data.insert("din_sb".into(), Arc::new(egui::FontData::from_owned(b).tweak(weight(600.0))));
-        fonts.families.get_mut(&prop).unwrap().insert(0, "din".into());
-        semibold.insert(0, "din_sb".into());
-    }
-    fonts.families.insert(FontFamily::Name("semibold".into()), semibold);
-    let mut icons = fonts.families[&prop].clone();
-    if let Some(b) = load("SegoeIcons.ttf").or_else(|| load("segmdl2.ttf")) {
-        fonts.font_data.insert("fluent".into(), Arc::new(egui::FontData::from_owned(b)));
-        icons.insert(0, "fluent".into());
-    }
-    fonts.families.insert(FontFamily::Name("icons".into()), icons);
+    let din = load("bahnschrift.ttf");
+    // Segoe UI Variable is Windows 11's own UI font (its default instance is Regular); Windows 10 has only
+    // Segoe UI. Segoe UI Symbol has the signs both lack (the triangle in menu paths)
+    // names in other scripts: Arabic and Hebrew, Chinese and Japanese, Korean, Thai, Indic
+    let other = [("segoe_ui", "segoeui.ttf"), ("cjk", "msyh.ttc"), ("hangul", "malgun.ttf"), ("thai", "LeelawUI.ttf"), ("indic", "Nirmala.ttf")].map(|(name, file)| add(name, load(file), None)).concat();
+    let base = [add("segoe", load("SegUIVar.ttf").or_else(|| load("segoeui.ttf")), None), add("symbol", load("seguisym.ttf"), None), other].concat();
+    let prop = [add("din", din, Some(400.0)), base.clone()].concat();
+    let semibold = [add("din_sb", din, Some(600.0)), add("segoe_sb", load("seguisb.ttf"), None), base.clone()].concat();
+    let icons = [add("fluent", load("SegoeIcons.ttf").or_else(|| load("segmdl2.ttf")), None), prop.clone()].concat();
+    let mono = [add("consolas", load("consola.ttf"), None), base].concat();
+    fonts.families = [
+        (FontFamily::Proportional, prop),
+        (FontFamily::Monospace, mono),
+        (FontFamily::Name("semibold".into()), semibold),
+        (FontFamily::Name("icons".into()), icons),
+    ]
+    .into();
     ctx.set_fonts(fonts);
     // Widok ▸ Motyw is egui's theme preference (restore() and --theme set it); while Windows
     // has not said yet, Systemowy is light
@@ -574,6 +575,7 @@ fn visuals_of(v: &mut egui::Visuals, dark: bool, p: &Pal) {
         v.override_text_color = Some(p.text);
         // hints carry instructions, so they keep a readable grey (6.4:1 on white)
         v.weak_text_color = Some(p.dim);
+        v.hyperlink_color = p.accent;
         v.selection.bg_fill = p.sel;
         v.selection.stroke = Stroke::new(1.0, p.accent);
         v.window_corner_radius = cr(8.0);
@@ -758,9 +760,16 @@ pub(crate) fn menu_entry(ui: &mut Ui, glyph: &str, label: &str, key: &str) -> Re
     ui.add(if key.is_empty() { b } else { b.shortcut_text(key) })
 }
 
+/// `text` on one line at most `width` wide, a longer one cut with "…" (its galley says `elided`).
+pub(crate) fn one_line(p: &Painter, text: &str, font: FontId, color: Color32, width: f32) -> Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(10.0));
+    p.layout_job(job)
+}
+
 /// A 32px text field with a hairline border (Windows 11 TextBox).
 pub(crate) fn field_frame() -> egui::Frame {
-    egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(4.0)).inner_margin(Margin::symmetric(10, 5))
+    egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(4.0)).inner_margin(Margin::symmetric(10, 3))
 }
 
 /// A Windows 11 ContentDialog, which every modal shares: this frame, its content in
@@ -770,8 +779,17 @@ pub(crate) fn dialog_frame() -> egui::Frame {
     egui::Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().line)).corner_radius(cr(8.0)).shadow(shadow)
 }
 
+/// A dialog's width: `w`, or what a narrower window has.
+pub(crate) fn dialog_width(ui: &mut Ui, w: f32) {
+    ui.set_width(w.min(ui.ctx().content_rect().width() - 16.0));
+}
+
+/// What a dialog says and asks; scrolls in a low window, so the buttons under it stay in reach.
 pub(crate) fn dialog_body<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    egui::Frame::new().inner_margin(Margin { left: 24, right: 24, top: 24, bottom: 20 }).show(ui, add).inner
+    // 68: dialog_foot
+    let room = (ui.ctx().content_rect().height() - 68.0 - 16.0).max(80.0);
+    let body = |ui: &mut Ui| egui::Frame::new().inner_margin(Margin { left: 24, right: 24, top: 24, bottom: 20 }).show(ui, add).inner;
+    egui::ScrollArea::vertical().max_height(room).auto_shrink([false, true]).show(ui, body).inner
 }
 
 /// The footer band; `add` lays the buttons from the right: Anuluj first, then the main one.
@@ -802,7 +820,7 @@ pub(crate) fn edit_field(ui: &mut Ui, text: &mut String, hint: &str, secret: boo
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 trail(ui);
-                let e = egui::TextEdit::singleline(text).id(egui::Id::unique(id)).frame(egui::Frame::NONE).password(secret).hint_text(hint).desired_width(ui.available_width());
+                let e = egui::TextEdit::singleline(text).id(egui::Id::unique(id)).frame(egui::Frame::NONE).password(secret).align(Align2::LEFT_CENTER).hint_text(hint).desired_width(ui.available_width());
                 out = Some(ui.add(e));
             });
         });
@@ -816,11 +834,10 @@ pub(crate) fn edit_field(ui: &mut Ui, text: &mut String, hint: &str, secret: boo
 }
 
 /// Windows 11's ToggleSwitch (40x20): accent with the knob right when on, an outline when off.
-pub(crate) fn switch(ui: &mut Ui, on: &mut bool, name: &str) -> Response {
-    let (rect, mut r) = ui.allocate_exact_size(vec2(40.0, 20.0), Sense::click());
+pub(crate) fn switch(ui: &mut Ui, on: &mut bool, name: &str) {
+    let (rect, r) = ui.allocate_exact_size(vec2(40.0, 20.0), Sense::click());
     if r.clicked() {
         *on = !*on;
-        r.mark_changed();
     }
     let (enabled, now) = (ui.is_enabled(), *on);
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, enabled, now, name));
@@ -838,13 +855,11 @@ pub(crate) fn switch(ui: &mut Ui, on: &mut bool, name: &str) -> Response {
     if r.has_focus() {
         focus_ring(p, rect.expand(3.0), 13.0);
     }
-    r
 }
 
 /// A row of choices in one track, the picked one raised on a field-coloured pill (WinUI's
-/// segmented control). Returns whether the choice changed.
-pub(crate) fn segmented<T: PartialEq + Copy>(ui: &mut Ui, value: &mut T, items: &[(T, &str, &str)]) -> bool {
-    let mut changed = false;
+/// segmented control).
+pub(crate) fn segmented<T: PartialEq + Copy>(ui: &mut Ui, value: &mut T, items: &[(T, &str, &str)]) {
     egui::Frame::new().fill(pal().widget).corner_radius(cr(6.0)).inner_margin(Margin::same(2)).show(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         let n = items.len() as f32;
@@ -862,12 +877,10 @@ pub(crate) fn segmented<T: PartialEq + Copy>(ui: &mut Ui, value: &mut T, items: 
                 r.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, enabled, on, *label));
                 if r.on_hover_text(*tip).clicked() && !on {
                     *value = *v;
-                    changed = true;
                 }
             }
         });
     });
-    changed
 }
 
 /// A radio choice drawn as a card: a title with a line under it, the picked one outlined in accent.

@@ -45,8 +45,10 @@ use eframe::egui::{
 /// layouts need it at 500 or less (Microsoft's rule). The height fits a quarter of a 1280×720 pt screen.
 const START_SIZE: [f32; 2] = [1600.0, 860.0];
 const MIN_SIZE: [f32; 2] = [420.0, 320.0];
-/// Window widths under which the tree, and the preview, are left out (points).
-const NARROW: [f32; 2] = [480.0, 700.0];
+/// Window widths under which the tree, and the preview, are left out (points): the list keeps
+/// about 330 of them. Two panes need PANE_MORE on top before the preview fits.
+const NARROW: [f32; 2] = [600.0, 900.0];
+const PANE_MORE: f32 = 300.0;
 /// Column widths (Wielkość, Typ, Zmodyfikowany, Atrybuty) a column gets when shown again. The date
 /// fits the longest English one, "12/31/2026 11:59 PM" (the Polish one is shorter).
 const DEFAULT_W: [f32; 4] = [90.0, 210.0, 160.0, 80.0];
@@ -195,7 +197,7 @@ struct Thumb {
 
 /// Thumbnail textures kept at most (64 KB each); over it the longest undrawn go and are asked for
 /// again when their tile is drawn.
-const THUMB_CAP: usize = 500;
+const THUMB_CAP: usize = 256;
 
 /// A drive in the "Ten komputer" view: (root, name, type, free, total, file system).
 type PcRow = (PathBuf, String, u32, u64, u64, String);
@@ -302,6 +304,8 @@ enum Act {
     Terminal,
     CopyPath,
     Exit,
+    /// Exit answered yes while operations run: they are cancelled, the app goes once they stop
+    ExitCancel,
     ToggleSplit,
     ToggleHidden,
     /// split view: the other pane becomes the active one
@@ -457,7 +461,7 @@ struct App {
     tree_open: HashSet<PathBuf>,
     /// the folders in each folder the tree showed, as last read, and the folders asked about
     /// since the last change on disk (the others are read again when drawn)
-    tree_kids: HashMap<PathBuf, Vec<PathBuf>>,
+    tree_kids: HashMap<PathBuf, Arc<Vec<PathBuf>>>,
     tree_asked: HashMap<PathBuf, rx_core::Asked<()>>,
     /// folders whose size is being counted in the background: "…" in Wielkość until it comes
     sizing: HashSet<PathBuf>,
@@ -560,6 +564,8 @@ struct App {
     tray_rx: Receiver<TrayMsg>,
     /// the window really closes (otherwise closing only minimizes it)
     quitting: bool,
+    /// Exit waits for the running operations to stop
+    leaving: bool,
     /// the window is hidden in the tray (no taskbar button): counts as minimized for updates and trimming
     hidden: bool,
     /// the window was asked for while minimized: focus it once it is restored
@@ -771,7 +777,10 @@ impl eframe::App for App {
                 }
             }
             // here, not in ui(): it also runs while the window is minimized or in the tray
-            if self.index.is_some() && !self.index_busy {
+            // kept while Analiza miejsca is on screen: dropped there, it was read and the drives
+            // scanned again at the next frame
+            let away = self.hidden || ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+            if self.index.is_some() && !self.index_busy && (!self.space || away) {
                 const KEEP: std::time::Duration = std::time::Duration::from_secs(300);
                 match KEEP.checked_sub(self.index_used.elapsed()) {
                     // nothing else wakes an idle or minimized window to let the index go
@@ -826,7 +835,7 @@ impl eframe::App for App {
             // (its keys would otherwise go on moving through rows nobody sees)
             self.tree_focus = None;
         }
-        if self.show_preview && wide >= NARROW[1] {
+        if self.show_preview && self.preview_fits(wide) {
             egui::Panel::right("preview")
                 .frame(egui::Frame::new().fill(pal().field).inner_margin(Margin::same(8)))
                 .show_separator_line(true)
@@ -906,7 +915,7 @@ impl eframe::App for App {
             let (version, build) = update::version();
             let mut close = false;
             let r = egui::Modal::new(egui::Id::unique("o_programie")).frame(dialog_frame()).show(&ctx, |ui| {
-                ui.set_width(400.0);
+                dialog_width(ui, 400.0);
                 dialog_body(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.add(egui::Image::new((self.logo.id(), vec2(40.0, 40.0))));
@@ -946,13 +955,13 @@ impl eframe::App for App {
         if let Some((arc, pw, wrong, here)) = &mut self.ask_pw {
             let (mut go, mut cancel) = (false, false);
             let r = egui::Modal::new(egui::Id::unique("haslo")).frame(dialog_frame()).show(&ctx, |ui| {
-                ui.set_width(420.0);
+                dialog_width(ui, 420.0);
                 dialog_body(ui, |ui| {
                     ui.label(RichText::new(t!("main.pw.title")).heading());
                     ui.add_space(6.0);
                     ui.label(arc.file_name().unwrap_or_default().to_string_lossy());
                     ui.add_space(8.0);
-                    let e = ui.add(egui::TextEdit::singleline(pw).password(true).hint_text(t!("main.pw.hint")).desired_width(f32::INFINITY));
+                    let e = ui.add(egui::TextEdit::singleline(pw).password(true).align(Align2::LEFT_CENTER).hint_text(t!("main.pw.hint")).desired_width(f32::INFINITY));
                     if !e.has_focus() && !e.lost_focus() {
                         e.request_focus();
                     }
@@ -979,7 +988,7 @@ impl eframe::App for App {
         if let Some(q) = &self.ask {
             let (mut yes, mut no) = (false, false);
             let r = egui::Modal::new(egui::Id::unique("pytanie")).frame(dialog_frame()).show(&ctx, |ui| {
-                ui.set_width(420.0);
+                dialog_width(ui, 420.0);
                 dialog_body(ui, |ui| {
                     ui.label(RichText::new(&q.title).heading());
                     ui.add_space(8.0);
@@ -1165,10 +1174,13 @@ fn main() -> eframe::Result {
     let start = given.or_else(|| select.as_ref().and_then(|s| s.parent()).map(Path::to_path_buf));
     // --save-icon <file.png|file.ico>: write the app icon and exit
     if let Some(out) = args.iter().position(|a| a == "--save-icon").and_then(|i| args.get(i + 1)) {
-        let mut png = vec![];
-        let img = image::RgbaImage::from_raw(256, 256, icon::rgba(256)).expect("icon size");
-        image::DynamicImage::ImageRgba8(img).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).expect("png");
-        let bytes = if out.to_lowercase().ends_with(".ico") { icon::ico(&png) } else { png };
+        let png = |n| {
+            let mut png = vec![];
+            let img = image::RgbaImage::from_raw(n, n, icon::rgba(n)).expect("icon size");
+            image::DynamicImage::ImageRgba8(img).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).expect("png");
+            png
+        };
+        let bytes = if out.to_lowercase().ends_with(".ico") { icon::ico(&png(128), &png(256)) } else { png(256) };
         std::fs::write(out, bytes).expect("zapis ikony");
         return Ok(());
     }
@@ -1289,9 +1301,9 @@ fn main() -> eframe::Result {
             }
             if let Some(text) = layout {
                 // a folder given (a double click as the folder handler) comes next to the saved tabs,
-                // as it does in the running copy (tray::ask_to_open); a test run's start is its only tab
-                app.restore(&cc.egui_ctx, &text, is_shot);
-                if let Some(s) = start.as_ref().filter(|_| explicit && !is_shot) {
+                // as it does in the running copy (tray::ask_to_open)
+                app.restore(&cc.egui_ctx, &text);
+                if let Some(s) = start.as_ref().filter(|_| explicit) {
                     match app.tabs.iter().position(|t| t.path == *s) {
                         Some(i) => app.cur = i,
                         None => app.run(Act::NewTab(Some(s.clone())), &cc.egui_ctx),
