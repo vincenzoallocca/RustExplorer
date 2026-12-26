@@ -726,7 +726,15 @@ pub(crate) fn off_shell() -> Ground {
 /// A menu item with its shortcut right-aligned, as in Windows menus.
 pub(crate) fn cmd(ui: &mut Ui, label: &str, key: &str) -> bool {
     let b = egui::Button::new(label);
-    ui.add(if key.is_empty() { b } else { b.shortcut_text(key) }).clicked()
+    ui.add(if key.is_empty() { b } else { b.shortcut_text(keys(key)) }).clicked()
+}
+
+/// A shortcut as the keyboard names its keys: an Italian one has Canc, Invio and Maiusc.
+fn keys(key: &str) -> String {
+    match rx_core::i18n::lang() {
+        rx_core::i18n::Lang::It => key.replace("Delete", "Canc").replace("Enter", "Invio").replace("Shift", "Maiusc"),
+        _ => key.to_string(),
+    }
 }
 
 /// A WinUI menu item with a 16px leading column: `mark` (ic::CHECK for a toggle, ic::BULLET for
@@ -741,7 +749,7 @@ pub(crate) fn check_entry(ui: &mut Ui, mark: &str, on: bool, label: &str, key: &
     use egui::AtomExt;
     let col = if on { pal().text } else { Color32::TRANSPARENT };
     let b = egui::Button::new((icon(mark, 12.0).color(col).atom_size(vec2(16.0, 16.0)), RichText::new(label)));
-    let r = ui.add(if key.is_empty() { b } else { b.shortcut_text(key) });
+    let r = ui.add(if key.is_empty() { b } else { b.shortcut_text(keys(key)) });
     let role = if mark == ic::BULLET { egui::Role::MenuItemRadio } else { egui::Role::MenuItemCheckBox };
     r.widget_info(|| egui::WidgetInfo::selected(role, true, on, label));
     r
@@ -757,7 +765,7 @@ pub(crate) fn menu_item(ui: &mut Ui, glyph: &str, label: &str, key: &str) -> boo
 pub(crate) fn menu_entry(ui: &mut Ui, glyph: &str, label: &str, key: &str) -> Response {
     use egui::AtomExt;
     let b = egui::Button::new((icon(glyph, 14.0).color(pal().dim).atom_size(vec2(16.0, 16.0)), RichText::new(label)));
-    ui.add(if key.is_empty() { b } else { b.shortcut_text(key) })
+    ui.add(if key.is_empty() { b } else { b.shortcut_text(keys(key)) })
 }
 
 /// `text` on one line at most `width` wide, a longer one cut with "…" (its galley says `elided`).

@@ -1235,10 +1235,11 @@ fn main() -> eframe::Result {
             // off until here, so a stored "off" holds from the start; a screenshot run is a test, and
             // a layout from before the switch (no crashes= line) means on
             update::crash_report::set_enabled(!is_shot && !layout.as_deref().is_some_and(|l| l.lines().any(|x| x == "crashes=0")));
-            // before the window's texts and the tray menu are made; --lang en|pl sets a screenshot
+            // before the window's texts and the tray menu are made; --lang en|pl|it sets a screenshot
             // run's (its throw-away layout has none, so English)
             let lang = args.iter().position(|a| a == "--lang").and_then(|i| args.get(i + 1)).and_then(|v| rx_core::i18n::Lang::from_code(v));
-            rx_core::i18n::set_lang(lang.unwrap_or_else(|| rx_core::i18n::lang_of_layout(layout.as_deref())));
+            let system = if is_shot { rx_core::i18n::Lang::En } else { rx_core::i18n::Lang::of_windows(sys::ui_language()) };
+            rx_core::i18n::set_lang(lang.unwrap_or_else(|| rx_core::i18n::lang_of_layout(layout.as_deref(), system)));
             let mut app = App::new(&cc.egui_ctx, start.clone().unwrap_or_default(), shot, chan.lock().unwrap().take());
             app.last_window = cc.storage.and_then(|s| s.get_string(WINDOW_KEY)).filter(|w| !w.contains("-32000"));
             // restarted by an update while minimized or in the tray: the window goes there before

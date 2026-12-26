@@ -4,183 +4,244 @@ _version: 2
 main.tray_note.title:
   en: "%{app} is running in the notification area"
   pl: "%{app} działa w zasobniku"
+  it: "%{app} è attivo nell'area di notifica"
 main.tray_note.text:
   en: Click here or the icon next to the clock to bring it back
   pl: Kliknij tu lub ikonę przy zegarze, aby wrócić
+  it: Fai clic qui o sull'icona accanto all'orologio per riaprirlo
 main.drop.refused:
   en: "Files can't be dropped here: drop them on another folder's list or on a folder (not in an archive or search results)"
   pl: "Tu nie można upuścić tych plików: upuść je na liście innego folderu lub na folderze (nie w archiwum ani w wynikach wyszukiwania)"
+  it: "Qui non si possono rilasciare i file: rilasciali nell'elenco di un'altra cartella o su una cartella (non in un archivio o nei risultati di ricerca)"
 main.drag.and_more:
   en: "%{name} and %{n} more"
   pl: "%{name} i jeszcze %{n}"
+  it: "%{name} e altri %{n}"
 main.drag.move_to:
   en: "Move to “%{to}”"
   pl: "Przenieś do „%{to}”"
+  it: Sposta in “%{to}”
 main.drag.copy_to:
   en: "Copy to “%{to}”"
   pl: "Kopiuj do „%{to}”"
+  it: Copia in “%{to}”
 main.drag.hint:
   en: Drop on the other pane or on a folder
   pl: Upuść na drugim panelu albo na folderze
+  it: Rilascia sull'altro riquadro o su una cartella
 main.drag.other_pane:
   en: Drop on the other pane
   pl: Upuść na drugim panelu
+  it: Rilascia sull'altro riquadro
 main.drag.split:
   en: Drop on the right to split the view
   pl: Upuść po prawej, aby podzielić widok
+  it: Rilascia a destra per dividere la vista
 main.drag.bookmarks:
   en: Drop on Bookmarks in the tree
   pl: Upuść na Zakładkach w drzewie
+  it: Rilascia su Preferiti nell'albero
 main.about.version:
   en: "Version %{version}"
   pl: "Wersja %{version}"
+  it: Versione %{version}
 main.about.version_note:
   en: "The version is the build date and time (yy.mmdd.hhmm); the app updates itself."
   pl: "Wersja to data i godzina zbudowania (rr.mmdd.ggmm); program aktualizuje się sam."
+  it: La versione è la data e l'ora di compilazione (aa.mmgg.hhmm); l'app si aggiorna da sola.
 main.about.version_note_local:
   en: "The version is the build date and time (yy.mmdd.hhmm). This is a local build: it doesn't update itself."
   pl: "Wersja to data i godzina zbudowania (rr.mmdd.ggmm). To lokalna kompilacja: nie aktualizuje się sama."
+  it: "La versione è la data e l'ora di compilazione (aa.mmgg.hhmm). Questa è una compilazione locale: non si aggiorna da sola."
 main.about.author:
   en: "Author: Jarosław Hartwich,"
   pl: "Autor: Jarosław Hartwich,"
+  it: "Autore: Jarosław Hartwich,"
 main.about.source:
   en: "Source code:"
   pl: "Kod źródłowy:"
+  it: "Codice sorgente:"
 main.about.license:
   en: MIT License ·
   pl: Licencja MIT ·
+  it: Licenza MIT ·
 main.about.coffee:
   en: Buy me a coffee
   pl: Postaw mi kawę
+  it: Offrimi un caffè
 main.pw.title:
   en: Password-protected archive
   pl: Archiwum chronione hasłem
+  it: Archivio protetto da password
 main.pw.hint:
   en: Password
   pl: Hasło
+  it: Password
 main.pw.wrong:
   en: Wrong password, try again
   pl: Złe hasło, spróbuj jeszcze raz
+  it: Password errata, riprova
 main.pw.extract:
   en: Extract
   pl: Wypakuj
+  it: Estrai
 main.pack.title:
   en: Compress selected items
   pl: Spakuj zaznaczone
+  it: Comprimi gli elementi selezionati
 main.pack.name:
   en: Archive name
   pl: Nazwa archiwum
+  it: Nome archivio
 main.pack.format:
   en: Format
   pl: Format
+  it: Formato
 main.pack.zip_tip:
   en: Opens on any computer
   pl: Otworzy każdy komputer
+  it: Si apre su qualsiasi computer
 main.pack.7z_tip:
   en: Smaller file, packs slower
   pl: Mniejszy plik, pakuje wolniej
+  it: File più piccolo, compressione più lenta
 main.pack.bad_name:
   en: "A name can't contain any of these characters: \\ / : * ? \" < > |"
   pl: "Nazwa nie może zawierać znaków \\ / : * ? \" < > |"
+  it: "Il nome non può contenere questi caratteri: \\ / : * ? \" < > |"
 main.pack.go:
   en: Compress
   pl: Spakuj
+  it: Comprimi
 main.pack.level:
   en: Compression
   pl: Kompresja
+  it: Compressione
 main.pack.level_0:
   en: None
   pl: Brak
+  it: Nessuna
 main.pack.level_0_tip:
   en: Files are stored as they are
   pl: Pliki zapisane bez zmian
+  it: I file sono salvati così come sono
 main.pack.level_1:
   en: Fastest
   pl: Najszybsza
+  it: Minima
 main.pack.level_1_tip:
   en: Quickest, biggest file
   pl: Najszybciej, największy plik
+  it: La più rapida, il file più grande
 main.pack.level_3:
   en: Fast
   pl: Szybka
+  it: Rapida
 main.pack.level_3_tip:
   en: Quick, a little smaller file
   pl: Szybko, trochę mniejszy plik
+  it: Rapida, file un po' più piccolo
 main.pack.level_5:
   en: Normal
   pl: Normalna
+  it: Normale
 main.pack.level_5_tip:
   en: A good balance of time and size
   pl: Rozsądny czas i rozmiar
+  it: Buon equilibrio tra tempo e dimensione
 main.pack.level_7:
   en: Maximum
   pl: Wysoka
+  it: Massima
 main.pack.level_7_tip:
   en: Smaller file, takes longer
   pl: Mniejszy plik, trwa dłużej
+  it: File più piccolo, richiede più tempo
 main.pack.level_9:
   en: Ultra
   pl: Ultra
+  it: Ultra
 main.pack.level_9_tip:
   en: Smallest file, slowest, most memory
   pl: Najmniejszy plik, najwolniej, najwięcej pamięci
+  it: Il file più piccolo; la più lenta, usa più memoria
 main.pack.method:
   en: Method
   pl: Metoda
+  it: Metodo
 main.pack.protect:
   en: Protect with a password
   pl: Chroń hasłem
+  it: Proteggi con password
 main.pack.password:
   en: Password
   pl: Hasło
+  it: Password
 main.pack.password2:
   en: Repeat password
   pl: Powtórz hasło
+  it: Ripeti password
 main.pack.show_pw:
   en: Show password
   pl: Pokaż hasło
+  it: Mostra password
 main.pack.hide_pw:
   en: Hide password
   pl: Ukryj hasło
+  it: Nascondi password
 main.pack.hide_names:
   en: Encrypt file names
   pl: Szyfruj nazwy plików
+  it: Crittografa i nomi dei file
 main.pack.hide_names_tip:
   en: Without the password nobody sees what is inside
   pl: Bez hasła nikt nie zobaczy, co jest w środku
+  it: Senza la password nessuno vede cosa c'è dentro
 main.pack.pw_differ:
   en: The passwords don't match
   pl: Hasła się różnią
+  it: Le password non coincidono
 main.pack.aes_zip:
   en: Windows Explorer can't open an encrypted ZIP. 7-Zip, WinRAR and this app can.
   pl: Eksplorator Windows nie otworzy zaszyfrowanego ZIP-a. 7-Zip, WinRAR i ta aplikacja tak.
+  it: Esplora file non apre gli ZIP crittografati. 7-Zip, WinRAR e questa app sì.
 main.pack.aes_zip_short:
   en: AES-256 encryption of the files
   pl: Szyfrowanie plików AES-256
+  it: Crittografia AES-256 dei file
 main.pack.aes_7z:
   en: AES-256 encryption of the files
   pl: Szyfrowanie plików AES-256
+  it: Crittografia AES-256 dei file
 main.settings.language:
-  en: Language / Język
-  pl: Language / Język
+  en: Language / Język / Lingua
+  pl: Language / Język / Lingua
+  it: Language / Język / Lingua
 tray.show:
   en: "Show %{app}"
   pl: "Pokaż %{app}"
+  it: Mostra %{app}
 tray.exit:
   en: Exit
   pl: Zakończ
+  it: Esci
 tray.busy.title:
   en: Files are still being worked on
   pl: Trwa praca na plikach
+  it: Ci sono ancora operazioni sui file in corso
 tray.busy.text:
   en: "Exiting cancels copying and moving; packing and unpacking finish first. The program closes once they stop."
   pl: "Zakończenie przerwie kopiowanie i przenoszenie; pakowanie i rozpakowywanie najpierw się dokończą. Program zamknie się, gdy ustaną."
+  it: Uscendo, copie e spostamenti vengono interrotti; compressioni ed estrazioni prima finiscono. Il programma si chiude quando tutto è fermo.
 tray.busy.yes:
   en: Cancel and exit
   pl: Przerwij i zakończ
+  it: Interrompi ed esci
 tray.updated:
   en: "%{app} updated to %{v}"
   pl: "%{app} zaktualizowany do %{v}"
+  it: "%{app} aggiornato alla versione %{v}"
 tray.updated_text:
   en: A new version is running.
   pl: Działa nowa wersja.
+  it: È in uso la nuova versione.

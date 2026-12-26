@@ -3,15 +3,20 @@ _version: 2
 copy.failed:
   en: "Not copied: “%{name}”: %{e}"
   pl: "Nie skopiowano „%{name}”: %{e}"
+  it: "Non copiato: “%{name}”: %{e}"
 copy.not_removed:
   en: "Copied, but “%{name}” stayed in its old place: %{e}"
   pl: "Skopiowano, ale „%{name}” zostało w starym miejscu: %{e}"
+  it: "Copiato, ma “%{name}” è rimasto dov'era: %{e}"
 copy.changed:
   en: "Moved, but files changed while it ran stayed in the old place: %{n}"
   pl: "Przeniesiono, ale pliki zmienione w trakcie zostały w starym miejscu: %{n}"
+  it: "Spostato, ma i file modificati nel frattempo sono rimasti dov'erano: %{n}"
 copy.cancelled_copy:
   en: "Cancelled; files copied: %{n} of %{total}"
   pl: "Anulowano; skopiowane pliki: %{n} z %{total}"
+  it: "Annullato; file copiati: %{n} di %{total}"
 copy.cancelled_move:
   en: "Cancelled; files moved: %{n} of %{total}, the rest stayed in the old place"
   pl: "Anulowano; przeniesione pliki: %{n} z %{total}, reszta została w starym miejscu"
+  it: "Annullato; file spostati: %{n} di %{total}, gli altri sono rimasti dov'erano"

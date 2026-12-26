@@ -1,25 +1,28 @@
-//! The UI's language: English (a fresh install's) or Polish, picked in Plik ▸ Ustawienia. Every
+//! The UI's language: English, Polish or Italian, picked in Plik ▸ Ustawienia; a fresh install
+//! takes Windows' own, English when that is another one. Every
 //! text the window shows is a key in `locales/*.yml`, looked up with `t!` in the language chosen
 //! now, so a switch shows at the next frame.
 use std::fmt::Display;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-// EN and PL: (key, text) sorted by key, made from locales/*.yml by build.rs
+// EN, PL and IT: (key, text) sorted by key, made from locales/*.yml by build.rs
 include!(concat!(env!("OUT_DIR"), "/texts.rs"));
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     En,
     Pl,
+    It,
 }
 
 impl Lang {
-    pub const ALL: [Lang; 2] = [Lang::En, Lang::Pl];
+    pub const ALL: [Lang; 3] = [Lang::En, Lang::Pl, Lang::It];
 
     pub fn code(self) -> &'static str {
         match self {
             Lang::En => "en",
             Lang::Pl => "pl",
+            Lang::It => "it",
         }
     }
 
@@ -32,6 +35,17 @@ impl Lang {
         match self {
             Lang::En => "English",
             Lang::Pl => "Polski",
+            Lang::It => "Italiano",
+        }
+    }
+
+    /// Windows' own language by its LANGID (the low 10 bits, whatever the country); English for one
+    /// the app does not speak.
+    pub fn of_windows(langid: u16) -> Lang {
+        match langid & 0x3ff {
+            0x10 => Lang::It,
+            0x15 => Lang::Pl,
+            _ => Lang::En,
         }
     }
 }
@@ -49,6 +63,7 @@ thread_local! {
 pub fn lang() -> Lang {
     match LANG.load(Ordering::Relaxed) {
         1 => Lang::Pl,
+        2 => Lang::It,
         _ => Lang::En,
     }
 }
@@ -65,11 +80,11 @@ pub fn set_lang(l: Lang) {
 }
 
 /// The language a start uses, from the stored layout ("uklad"): its `lang=` line; none in a
-/// layout stored before there was a choice, which keeps such a user on Polish; English for a
-/// fresh install (no layout at all) and for a language this build does not know.
-pub fn lang_of_layout(layout: Option<&str>) -> Lang {
+/// layout stored before there was a choice, which keeps such a user on Polish; `system` for a
+/// fresh install (no layout at all); English for a language this build does not know.
+pub fn lang_of_layout(layout: Option<&str>, system: Lang) -> Lang {
     match layout {
-        None => Lang::En,
+        None => system,
         Some(text) => match text.lines().find_map(|l| l.strip_prefix("lang=")) {
             Some(code) => Lang::from_code(code.trim()).unwrap_or(Lang::En),
             None => Lang::Pl,
@@ -94,6 +109,7 @@ fn lookup(l: Lang, key: &str) -> Option<&'static str> {
     match l {
         Lang::En => find(EN),
         Lang::Pl => find(PL).or_else(|| find(EN)),
+        Lang::It => find(IT).or_else(|| find(EN)),
     }
 }
 
@@ -112,12 +128,12 @@ pub fn fill(text: &str, args: &[(&str, &dyn Display)]) -> String {
     out + rest
 }
 
-/// The plural form of `n` in the chosen language: English `one`/`other`, Polish `one` (1),
+/// The plural form of `n` in the chosen language: English and Italian `one`/`other`, Polish `one` (1),
 /// `few` (2-4, 22-24…, not 12-14) and `many` (0, 5-21, 25…).
 pub fn form(n: u64) -> &'static str {
     match lang() {
-        Lang::En if n == 1 => "one",
-        Lang::En => "other",
+        Lang::En | Lang::It if n == 1 => "one",
+        Lang::En | Lang::It => "other",
         Lang::Pl if n == 1 => "one",
         Lang::Pl if (2..=4).contains(&(n % 10)) && !(12..=14).contains(&(n % 100)) => "few",
         Lang::Pl => "many",
@@ -148,12 +164,16 @@ mod tests {
     use std::path::Path;
 
     fn table(l: Lang) -> BTreeMap<String, String> {
-        if l == Lang::En { EN } else { PL }.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+        [EN, PL, IT][l as usize].iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
     }
 
-    /// Only the plural forms a language has may be missing from the other.
+    fn forms(l: Lang) -> &'static [&'static str] {
+        if l == Lang::Pl { &["one", "few", "many"] } else { &["one", "other"] }
+    }
+
+    /// Only the plural forms a language has may be missing from another.
     fn base(key: &str, l: Lang) -> Option<&str> {
-        let own: &[&str] = if l == Lang::En { &["few", "many"] } else { &["other"] };
+        let own: &[&str] = if l == Lang::Pl { &["other"] } else { &["few", "many"] };
         match key.rsplit_once('.') {
             Some((_, f)) if own.contains(&f) => None,
             _ => Some(key),
@@ -165,25 +185,26 @@ mod tests {
     }
 
     #[test]
-    fn every_key_is_in_both_languages_with_the_same_places() {
-        let (en, pl) = (table(Lang::En), table(Lang::Pl));
-        let need = |of: &BTreeMap<String, String>, l| of.keys().filter_map(|k| base(k, l).map(String::from)).collect::<BTreeSet<_>>();
-        let only_en: Vec<_> = need(&en, Lang::Pl).into_iter().filter(|k| !pl.contains_key(k)).collect();
-        let only_pl: Vec<_> = need(&pl, Lang::En).into_iter().filter(|k| !en.contains_key(k)).collect();
-        assert!(only_en.is_empty() && only_pl.is_empty(), "only in en: {only_en:?}\nonly in pl: {only_pl:?}");
-        for (k, v) in &en {
-            if let Some(p) = pl.get(k) {
-                assert_eq!(places(v), places(p), "{k}: the %{{…}} places differ");
+    fn every_key_is_in_every_language_with_the_same_places() {
+        for a in Lang::ALL {
+            let (from, code) = (table(a), a.code());
+            for (k, v) in &from {
+                assert!(!v.trim().is_empty(), "{code}: {k} is empty");
             }
-        }
-        for (k, v) in en.iter().chain(&pl) {
-            assert!(!v.trim().is_empty(), "{k} is empty");
-        }
-        // a plural key has every form of each language
-        for (l, t, forms) in [(Lang::En, &en, &["one", "other"][..]), (Lang::Pl, &pl, &["one", "few", "many"][..])] {
-            for k in t.keys().filter_map(|k| k.rsplit_once('.').filter(|(_, f)| ["few", "many", "other"].contains(f)).map(|s| s.0)) {
-                for f in forms {
-                    assert!(t.contains_key(&format!("{k}.{f}")), "{}: {k}.{f} is missing", l.code());
+            for b in Lang::ALL {
+                let to = table(b);
+                let missing: Vec<_> = from.keys().filter_map(|k| base(k, b)).filter(|k| !to.contains_key(*k)).collect();
+                assert!(missing.is_empty(), "in {code}, not in {}: {missing:?}", b.code());
+                for (k, v) in &from {
+                    if let Some(p) = to.get(k) {
+                        assert_eq!(places(v), places(p), "{k}: the %{{…}} places of {code} and {} differ", b.code());
+                    }
+                }
+            }
+            // a plural key has every form of the language
+            for k in from.keys().filter_map(|k| k.rsplit_once('.').filter(|(_, f)| ["few", "many", "other"].contains(f)).map(|s| s.0)) {
+                for f in forms(a) {
+                    assert!(from.contains_key(&format!("{k}.{f}")), "{code}: {k}.{f} is missing");
                 }
             }
         }
@@ -250,21 +271,28 @@ mod tests {
     }
 
     #[test]
-    fn a_layout_from_before_the_choice_keeps_polish_and_a_fresh_install_gets_english() {
-        assert_eq!(lang_of_layout(None), Lang::En);
-        assert_eq!(lang_of_layout(Some("zoom=1\nwidths=90,210,140,80\ntabs=C:\\")), Lang::Pl);
-        assert_eq!(lang_of_layout(Some("zoom=1\nlang=en\ntabs=C:\\")), Lang::En);
-        assert_eq!(lang_of_layout(Some("zoom=1\nlang=pl")), Lang::Pl);
-        assert_eq!(lang_of_layout(Some("lang=xx")), Lang::En);
+    fn a_layout_from_before_the_choice_keeps_polish_and_a_fresh_install_gets_windows_language() {
+        for system in Lang::ALL {
+            let of = |layout| lang_of_layout(layout, system);
+            assert_eq!(of(None), system);
+            assert_eq!(of(Some("zoom=1\nwidths=90,210,140,80\ntabs=C:\\")), Lang::Pl);
+            assert_eq!(of(Some("zoom=1\nlang=en\ntabs=C:\\")), Lang::En);
+            assert_eq!(of(Some("zoom=1\nlang=pl")), Lang::Pl);
+            assert_eq!(of(Some("zoom=1\nlang=it")), Lang::It);
+            assert_eq!(of(Some("lang=xx")), Lang::En);
+        }
+        // Italian (Italy, Switzerland), Polish, English (US), German
+        assert_eq!([0x410, 0x810, 0x415, 0x409, 0x407].map(Lang::of_windows), [Lang::It, Lang::It, Lang::Pl, Lang::En, Lang::En]);
     }
 
     #[test]
-    fn plurals_in_both_languages() {
+    fn plurals_in_every_language() {
         let words = |l| {
             set_lang(l);
             [0, 1, 2, 4, 5, 12, 14, 21, 22, 25, 101, 112].map(|n| plural("folders", n))
         };
         assert_eq!(words(Lang::Pl), ["folderów", "folder", "foldery", "foldery", "folderów", "folderów", "folderów", "folderów", "foldery", "folderów", "folderów", "folderów"]);
+        assert_eq!(words(Lang::It)[..4], ["cartelle", "cartella", "cartelle", "cartelle"]);
         assert_eq!(words(Lang::En), ["folders", "folder", "folders", "folders", "folders", "folders", "folders", "folders", "folders", "folders", "folders", "folders"]);
     }
 
@@ -273,6 +301,9 @@ mod tests {
         set_lang(Lang::En);
         assert_eq!(t!("pc.this"), "This PC");
         assert_eq!(t!("ago.min", m = 40), "40 min ago");
+        set_lang(Lang::It);
+        assert_eq!(t!("pc.this"), "Questo PC");
+        assert_eq!(tr("actions.bad_name_chars"), "Il nome non può contenere questi caratteri: \\ / : * ? \" < > |");
         set_lang(Lang::Pl);
         assert_eq!(t!("pc.this"), "Ten komputer");
         assert_eq!(t!("ago.min", m = 40), "40 min temu");

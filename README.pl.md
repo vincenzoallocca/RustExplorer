@@ -190,7 +190,7 @@ się nie da, a poleceń z menu Windows program nie cofa.
 - **Bez zmiany nazw wielu plików naraz, porównywania i synchronizacji folderów, tagów, FTP i wtyczek.**
 - **RAR tylko do odczytu**: przeglądanie i wypakowanie, bez zmian w środku. Zaszyfrowany 7z da się wypakować, ale nie zmienić;
   ZIP zmienisz tylko wtedy, gdy nie musi w nim zostać żaden wpis ze starym szyfrowaniem ZipCrypto.
-- **Dwa języki**: angielski i polski.
+- **Trzy języki**: angielski, polski i włoski. Nowa instalacja przyjmuje język Windows; wybór jest w **Plik → Ustawienia → Language / Język / Lingua**.
 - **Bez podpisu cyfrowego**, więc Windows może ostrzec przy pierwszym uruchomieniu (niżej).
 - **Ścieżki dłuższe niż 260 znaków** działają przy listowaniu, zmianie nazwy i własnym kopiowaniu,
   ale usuwanie przez powłokę Windows, otwieranie, właściwości i miniatury mogą na nich nadal zawodzić.

@@ -105,7 +105,7 @@ impl App {
                 let title = (egui::AtomExt::atom_size(icon(ic::SETTINGS, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("bars.file.settings")));
                 ui.menu_button(title, |ui| {
                     let _g = menu_style(ui);
-                    // in both languages, so it is found in either; the next frame is drawn in it, the
+                    // in every language, so it is found in any; the next frame is drawn in it, the
                     // tray menu is renamed, every row (also of results, which no refresh reads again)
                     // gets its type name in it, and the folders are read again; the layout stores it (lang=)
                     let title = (egui::AtomExt::atom_size(icon(ic::GLOBE, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("main.settings.language")));

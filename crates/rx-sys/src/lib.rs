@@ -724,6 +724,11 @@ pub fn end_process(code: u32) -> ! {
     std::process::exit(code as i32)
 }
 
+/// The language of Windows' own texts, as its LANGID (0x410: Italian).
+pub fn ui_language() -> u16 {
+    unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }
+}
+
 /// One of Windows' own fonts, mapped rather than read: its pages are the file cache's, not private
 /// memory of the process. Mapped until the process ends. None: this Windows does not have it.
 pub fn system_font(name: &str) -> Option<&'static [u8]> {

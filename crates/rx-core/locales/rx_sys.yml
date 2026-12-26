@@ -3,42 +3,56 @@ _version: 2
 rx_sys.internal:
   en: internal error
   pl: wewnętrzny błąd
+  it: errore interno
 rx_sys.incomplete:
   en: the other program sent only part of the data
   pl: drugi program przysłał tylko część danych
+  it: l'altro programma ha inviato solo una parte dei dati
 rx_sys.place_taken:
   en: the place is taken
   pl: miejsce jest zajęte
+  it: il posto è già occupato
 rx_sys.not_in_bin:
   en: it isn't in the Recycle Bin
   pl: nie ma go w Koszu
+  it: non è nel Cestino
 rx_sys.not_restored:
   en: it didn't come back from the Recycle Bin
   pl: nie wrócił z Kosza
+  it: non è tornato dal Cestino
 rx_sys.moved_away:
   en: it's no longer where it was moved to
   pl: nie ma go już tam, dokąd został przeniesiony
+  it: non è più dove era stato spostato
 rx_sys.move_failed:
   en: the move failed
   pl: przeniesienie nie powiodło się
+  it: spostamento non riuscito
 rx_sys.onedrive_link:
   en: "OneDrive didn't copy the link: %{e}"
   pl: "OneDrive nie skopiował linku: %{e}"
+  it: "OneDrive non ha copiato il link: %{e}"
 rx_sys.no_memory:
   en: out of memory
   pl: brak pamięci
+  it: memoria esaurita
 rx_sys.registry:
   en: "Registry: %{e}"
   pl: "rejestr: %{e}"
+  it: "Registro di sistema: %{e}"
 rx_sys.handler_value_kind:
   en: a value that could not be saved to be put back as it was; nothing was changed
   pl: wartości nie da się zapisać tak, by ją przywrócić; nic nie zmieniono
+  it: un valore non si può salvare in modo da ripristinarlo com'era; non è stato cambiato nulla
 rx_sys.handler_backup_damaged:
   en: the saved state of the folder keys is damaged; nothing was changed
   pl: zapisany stan kluczy folderów jest uszkodzony; nic nie zmieniono
+  it: lo stato salvato delle chiavi delle cartelle è danneggiato; non è stato cambiato nulla
 rx_sys.credentials:
   en: "Credential Manager: %{e}"
   pl: "Menedżer poświadczeń: %{e}"
+  it: "Gestione credenziali: %{e}"
 rx_sys.menu:
   en: "Windows menu: %{e}"
   pl: "Menu Windows: %{e}"
+  it: "Menu di Windows: %{e}"

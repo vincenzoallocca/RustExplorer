@@ -4,87 +4,116 @@ _version: 2
 scan.clean:
   en: "Clean: none of %{n} engines detected anything"
   pl: "Bezpieczny: żaden z %{n} silników nic nie wykrył"
+  it: "Pulito: nessuno dei %{n} motori ha rilevato nulla"
 scan.malicious:
   en: "Threat: %{m} of %{n} engines detected malicious code"
   pl: "Zagrożenie: %{m} z %{n} silników wykryło złośliwy kod"
+  it: "Minaccia: codice dannoso per %{m} motori su %{n}"
 scan.suspicious:
   en: "Suspicious: %{m} of %{n} engines flagged it"
   pl: "Podejrzany: %{m} z %{n} silników ma zastrzeżenia"
+  it: "Sospetto: segnalato da %{m} motori su %{n}"
 scan.known:
   en: "VirusTotal, %{name}: %{verdict}"
   pl: "VirusTotal, %{name}: %{verdict}"
+  it: "VirusTotal, %{name}: %{verdict}"
 scan.unknown:
   en: "VirusTotal doesn't know the file %{name}: you can upload it from the preview"
   pl: "VirusTotal nie zna pliku %{name}: można go tam wysłać z podglądu"
+  it: "VirusTotal non conosce il file %{name}: puoi caricarlo dall'anteprima"
 scan.failed:
   en: "VirusTotal, %{name}: %{e}"
   pl: "VirusTotal, %{name}: %{e}"
+  it: "VirusTotal, %{name}: %{e}"
 scan.checking_job:
   en: Checking on VirusTotal
   pl: Sprawdzanie w VirusTotal
+  it: Controllo su VirusTotal
 scan.cant_read:
   en: "can't read the file: %{e}"
   pl: "nie można odczytać pliku: %{e}"
+  it: "impossibile leggere il file: %{e}"
 scan.sending_job:
   en: Uploading to VirusTotal
   pl: Wysyłanie do VirusTotal
+  it: Caricamento su VirusTotal
 scan.slow:
   en: "VirusTotal is taking longer than usual to analyze the file: check it again in a few minutes"
   pl: "VirusTotal analizuje plik dłużej niż zwykle: sprawdź go ponownie za kilka minut"
+  it: "VirusTotal sta impiegando più del solito ad analizzare il file: ricontrollalo tra qualche minuto"
 scan.check:
   en: Check on VirusTotal
   pl: Sprawdź w VirusTotal
+  it: Controlla su VirusTotal
 scan.checking:
   en: Checking on VirusTotal…
   pl: Sprawdzam w VirusTotal…
+  it: Controllo su VirusTotal…
 scan.sent:
   en: Uploaded to VirusTotal, the engines are checking the file (usually 1–3 minutes)…
   pl: Wysłano do VirusTotal, silniki sprawdzają plik (zwykle 1–3 minuty)…
+  it: Caricato su VirusTotal, i motori stanno controllando il file (di solito 1–3 minuti)…
 scan.report:
   en: Full report on VirusTotal
   pl: Pełny raport w VirusTotal
+  it: Rapporto completo su VirusTotal
 scan.not_known:
   en: VirusTotal doesn't know this file
   pl: VirusTotal nie zna tego pliku
+  it: VirusTotal non conosce questo file
 scan.upload_warning:
   en: "An uploaded file goes to VirusTotal and antivirus companies: don't upload private documents."
   pl: "Wysłany plik trafia do VirusTotal i firm antywirusowych: nie wysyłaj prywatnych dokumentów."
+  it: "Un file caricato arriva a VirusTotal e alle aziende antivirus: non caricare documenti privati."
 scan.upload:
   en: Upload to VirusTotal
   pl: Wyślij do VirusTotal
+  it: Carica su VirusTotal
 scan.check_again:
   en: Check again
   pl: Sprawdź ponownie
+  it: Controlla di nuovo
 scan.key.title:
   en: VirusTotal API key
   pl: Klucz API VirusTotal
+  it: Chiave API di VirusTotal
 scan.key.info:
   en: You'll find a free key after signing in at virustotal.com. The app keeps it in Windows Credential Manager.
   pl: Darmowy klucz znajdziesz po zalogowaniu na virustotal.com. Program trzyma go w Menedżerze poświadczeń Windows.
+  it: Trovi una chiave gratuita dopo l'accesso a virustotal.com. L'app la conserva in Gestione credenziali di Windows.
 scan.key.limit:
   en: "If your key allows only one lookup a day, create a new account: new accounts get a much higher limit."
   pl: "Jeśli Twój klucz pozwala tylko na jedno sprawdzenie dziennie, załóż nowe konto: nowe konta dostają znacznie większy limit."
+  it: "Se la tua chiave permette un solo controllo al giorno, crea un nuovo account: i nuovi account hanno un limite molto più alto."
 scan.no_key:
   en: "Enter your VirusTotal API key first: File ▸ Settings ▸ VirusTotal key…"
   pl: "Najpierw wpisz klucz API VirusTotal: Plik ▸ Ustawienia ▸ Klucz VirusTotal…"
+  it: "Inserisci prima la tua chiave API di VirusTotal: File ▸ Impostazioni ▸ Chiave VirusTotal…"
 scan.key.page:
   en: Open the key page
   pl: Otwórz stronę z kluczem
+  it: Apri la pagina della chiave
 scan.key.hint_new:
   en: New key (one is already saved)
   pl: Nowy klucz (jeden już jest zapisany)
+  it: Nuova chiave (ce n'è già una salvata)
 scan.key.hint:
   en: API key
   pl: Klucz API
+  it: Chiave API
 scan.key.save:
   en: Save
   pl: Zapisz
+  it: Salva
 scan.key.remove:
   en: Remove key
   pl: Usuń klucz
+  it: Rimuovi chiave
 scan.key.saved:
   en: VirusTotal key saved
   pl: Klucz VirusTotal zapisany
+  it: Chiave VirusTotal salvata
 scan.key.removed:
   en: VirusTotal key removed
   pl: Klucz VirusTotal usunięty
+  it: Chiave VirusTotal rimossa

@@ -3,24 +3,32 @@ _version: 2
 rx_scan.bad_answer:
   en: "VirusTotal's answer: %{e}"
   pl: "odpowiedź VirusTotal: %{e}"
+  it: "risposta di VirusTotal: %{e}"
 rx_scan.bad_key:
   en: "VirusTotal didn't accept the API key: check it in Settings"
   pl: "VirusTotal nie przyjął klucza API: sprawdź go w Ustawieniach"
+  it: "VirusTotal non ha accettato la chiave API: controllala nelle Impostazioni"
 rx_scan.quota:
   en: "VirusTotal's daily limit is used up: check it at virustotal.com/gui/my-apikey"
   pl: "wyczerpany dzienny limit VirusTotal: sprawdź go na virustotal.com/gui/my-apikey"
+  it: "limite giornaliero di VirusTotal esaurito: controllalo su virustotal.com/gui/my-apikey"
 rx_scan.status:
   en: "VirusTotal answered %{c}"
   pl: "VirusTotal odpowiedział %{c}"
+  it: VirusTotal ha risposto %{c}
 rx_scan.offline:
   en: "can't connect to VirusTotal: %{e}"
   pl: "brak połączenia z VirusTotal: %{e}"
+  it: "impossibile connettersi a VirusTotal: %{e}"
 rx_scan.too_big:
   en: VirusTotal accepts files up to 650 MB
   pl: VirusTotal przyjmuje pliki do 650 MB
+  it: VirusTotal accetta file fino a 650 MB
 rx_scan.no_upload_url:
   en: VirusTotal didn't give an address to upload the file to
   pl: VirusTotal nie podał adresu do wysłania pliku
+  it: VirusTotal non ha fornito un indirizzo per caricare il file
 rx_scan.not_taken:
   en: VirusTotal didn't accept the file
   pl: VirusTotal nie przyjął pliku
+  it: VirusTotal non ha accettato il file

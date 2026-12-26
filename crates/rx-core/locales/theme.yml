@@ -3,12 +3,16 @@ _version: 2
 theme.caption.close:
   en: Close
   pl: Zamknij
+  it: Chiudi
 theme.caption.restore:
   en: Restore Down
   pl: Przywróć
+  it: Ripristina
 theme.caption.maximize:
   en: Maximize
   pl: Maksymalizuj
+  it: Ingrandisci
 theme.caption.minimize:
   en: Minimize
   pl: Minimalizuj
+  it: Riduci a icona

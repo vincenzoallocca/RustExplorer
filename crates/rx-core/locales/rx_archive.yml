@@ -4,84 +4,112 @@ _version: 2
 rx_archive.work_dir:
   en: ".%{stem} (extracting)"
   pl: ".%{stem} (wypakowywanie)"
+  it: .%{stem} (estrazione)
 rx_archive.new_folder:
   en: New folder
   pl: Nowy folder
+  it: Nuova cartella
 rx_archive.rest_left:
   en: "%{to}: %{e}; the rest was left in “%{work}”"
   pl: "%{to}: %{e}; reszta została w „%{work}”"
+  it: "%{to}: %{e}; il resto è rimasto in “%{work}”"
 rx_archive.unsupported:
   en: "Unsupported format: .%{ext}"
   pl: "Nieobsługiwany format: .%{ext}"
+  it: "Formato non supportato: .%{ext}"
 rx_archive.damaged_stopped:
   en: damaged archive (stopped)
   pl: uszkodzone archiwum (przerwano)
+  it: archivio danneggiato (interrotto)
 rx_archive.damaged:
   en: damaged archive
   pl: uszkodzone archiwum
+  it: archivio danneggiato
 rx_archive.exists:
   en: "%{path} already exists"
   pl: "%{path} już istnieje"
+  it: "%{path} esiste già"
 rx_archive.same_name_files:
   en: the archive has two files with the same name (Windows doesn't tell upper and lower case apart)
   pl: w archiwum są dwa pliki o tej samej nazwie (Windows nie rozróżnia wielkości liter)
+  it: l'archivio contiene due file con lo stesso nome (Windows non distingue maiuscole e minuscole)
 rx_archive.link:
   en: it's a symbolic link, which an archive can't hold
   pl: to skrót systemowy (dowiązanie), którego archiwum nie obejmie
+  it: è un collegamento simbolico, che un archivio non può contenere
 rx_archive.cant_create:
   en: "Can't create .%{kind} archives"
   pl: "Nie umiem tworzyć archiwów .%{kind}"
+  it: Impossibile creare archivi .%{kind}
 rx_archive.internal:
   en: stopped by an internal error
   pl: przerwano przez wewnętrzny błąd
+  it: interrotto da un errore interno
 rx_archive.no_file:
   en: no file to add
   pl: brak pliku do dodania
+  it: nessun file da aggiungere
 rx_archive.not_in_archive:
   en: "“%{name}” isn't in the archive"
   pl: "W archiwum nie ma „%{name}”"
+  it: “%{name}” non è nell'archivio
 rx_archive.bad_windows_name:
   en: "The name “%{name}” can't be used in Windows"
   pl: "Nazwy „%{name}” nie da się zapisać w Windows"
+  it: Il nome “%{name}” non si può usare in Windows
 rx_archive.name_taken:
   en: "“%{name}” is already in this folder of the archive"
   pl: "„%{name}” już jest w tym folderze archiwum"
+  it: “%{name}” è già in questa cartella dell'archivio
 rx_archive.into_itself:
   en: A folder can't be moved into itself
   pl: Folderu nie można przenieść do niego samego
+  it: Non puoi spostare una cartella dentro se stessa
 rx_archive.gone:
   en: "The file “%{name}” is no longer in the archive (it was renamed or deleted)"
   pl: "Pliku „%{name}” nie ma już w archiwum (zmieniono jego nazwę lub go usunięto)"
+  it: Il file “%{name}” non è più nell'archivio (è stato rinominato o eliminato)
 rx_archive.rar_readonly:
   en: ".%{kind} archives can't be changed: only WinRAR creates them"
   pl: "Archiwów .%{kind} nie da się zmieniać: tworzy je tylko WinRAR"
+  it: "Gli archivi .%{kind} non si possono modificare: li crea solo WinRAR"
 rx_archive.list_encrypted:
   en: the archive's file list is encrypted
   pl: lista plików archiwum jest zaszyfrowana
+  it: l'elenco dei file dell'archivio è crittografato
 rx_archive.duplicate_entries:
   en: the archive has two entries with the same name; a change would keep only one of them
   pl: w archiwum są dwa wpisy o tej samej nazwie; zmiana zostawiłaby jeden z nich
+  it: l'archivio contiene due elementi con lo stesso nome; una modifica ne terrebbe solo uno
 rx_archive.sfx:
   en: the archive has data before its first file (self-extracting); a change would remove it
   pl: archiwum ma dane przed pierwszym plikiem (samorozpakowujące się); zmiana by je usunęła
+  it: l'archivio ha dati prima del primo file (autoestraente); una modifica li toglierebbe
 rx_archive.legacy_names:
   en: the file names in this archive use an old encoding (from before UTF-8); a change would garble them
   pl: nazwy plików w tym archiwum są w starym kodowaniu (sprzed UTF-8); zmiana by je zniekształciła
+  it: i nomi dei file in questo archivio usano una vecchia codifica (precedente a UTF-8); una modifica li rovinerebbe
 rx_archive.device_name_in_folder:
   en: "the folder holds a file whose name Windows doesn't allow (“%{name}”); renaming would split the folder"
   pl: "folder zawiera plik o nazwie niedozwolonej w Windows („%{name}”); zmiana nazwy rozdzieliłaby go"
+  it: la cartella contiene un file con un nome non ammesso in Windows (“%{name}”); rinominandola si dividerebbe
 rx_archive.zipcrypto:
   en: "the files are encrypted with the old ZIP method (ZipCrypto): a change would damage them; extract the archive to change it"
   pl: "pliki są zaszyfrowane starą metodą ZIP (ZipCrypto): zmiana by je uszkodziła; wypakuj archiwum, aby zmieniać"
+  it: "i file sono crittografati con il vecchio metodo ZIP (ZipCrypto): una modifica li danneggerebbe; estrai l'archivio per modificarlo"
 rx_archive.encrypted_7z:
   en: an encrypted 7z archive can't be changed
   pl: zaszyfrowanego archiwum 7z nie da się zmieniać
+  it: un archivio 7z crittografato non si può modificare
 rx_archive.bad_names_change:
   en: "the archive has names Windows can't save (files: %{n}); a change would remove them"
   pl: "archiwum zawiera nazwy, których Windows nie zapisze (plików: %{n}); zmiana by je usunęła"
+  it: "l'archivio contiene nomi che Windows non può salvare (file: %{n}); una modifica li eliminerebbe"
 rx_archive.bad_names_copy:
   en: "the archive has names or links that can't be saved (files: %{n}); the copy would be incomplete"
   pl: "archiwum zawiera nazwy lub łącza, których nie da się zapisać (plików: %{n}); kopia byłaby niepełna"
+  it: "l'archivio contiene nomi o collegamenti che non si possono salvare (file: %{n}); la copia sarebbe incompleta"
 rx_archive.bad_name:
   en: "bad name: %{name}"
   pl: "zła nazwa: %{name}"
+  it: "nome non valido: %{name}"

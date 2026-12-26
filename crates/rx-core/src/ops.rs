@@ -304,7 +304,7 @@ pub fn overall(jobs: &[Job]) -> Option<f32> {
 /// "64 %": rounded down, so 100 % shows only at the end; in Polish a non-breaking space before the sign.
 pub fn fmt_pct(f: f32) -> String {
     let n = (f.clamp(0.0, 1.0) * 100.0).floor() as u32;
-    if crate::i18n::lang() == crate::i18n::Lang::En { format!("{n}%") } else { format!("{n}\u{a0}%") }
+    if crate::i18n::lang() == crate::i18n::Lang::Pl { format!("{n}\u{a0}%") } else { format!("{n}%") }
 }
 
 pub fn fmt_speed(bytes_per_s: f64) -> String {

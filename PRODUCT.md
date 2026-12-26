@@ -26,7 +26,7 @@ A desktop window used for hours, next to other apps, often maximized, at 100–1
 
 ## Capabilities and Constraints
 
-- Everything the UI shows is text in `crates/rx-core/locales/*.yml`, English and Polish; layouts must hold both lengths.
+- Everything the UI shows is text in `crates/rx-core/locales/*.yml`, English, Polish and Italian; layouts must hold all three lengths.
 - Light and dark looks, both tested for WCAG 4.5:1 text contrast in `palette.rs` tests.
 - One EXE; no web runtime, no external fonts beyond what egui embeds.
 - Windows gestures stay: keyboard shortcuts, right-click menu, drag and drop, the window's snap and caption behaviour.

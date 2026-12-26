@@ -189,7 +189,7 @@ undone, and commands from the Windows menu are not undone by the program.
 - **No batch renaming, folder comparison or synchronisation, tags, FTP or plugins.**
 - **RAR is read-only**: browse and extract, no changes inside. An encrypted 7z can be extracted but not changed;
   a ZIP can be changed only if no entry with old-style ZipCrypto encryption has to stay in it.
-- **Two languages**: English and Polish.
+- **Three languages**: English, Polish and Italian. A fresh install takes the language of Windows; the choice is in **File → Settings → Language**.
 - **Not code-signed**, so Windows may warn on the first start (see below).
 - **Paths longer than 260 characters** work for listing, renaming and the program's own copy, but deleting
   through the Windows shell, opening, properties and thumbnails may still fail on them.

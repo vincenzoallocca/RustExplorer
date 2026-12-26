@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 
 fn main() {
     println!("cargo:rerun-if-changed=locales");
-    let mut tables = [BTreeMap::new(), BTreeMap::new()];
+    let mut tables: [BTreeMap<String, String>; 3] = Default::default();
     for file in std::fs::read_dir("locales").unwrap().map(|e| e.unwrap().path()) {
         let mut key = String::new();
         for (n, line) in std::fs::read_to_string(&file).unwrap().lines().enumerate() {
-            // only what the files use: "key:", then "  en: text" and "  pl: text"; anything else stops the build
+            // only what the files use: "key:", then "  en: text", "  pl: text" and "  it: text"; anything else stops the build
             let bad = |why: &str| -> ! { panic!("{}:{}: {why}: {line}", file.display(), n + 1) };
             if line.trim().is_empty() || line.starts_with('#') || line == "_version: 2" {
                 continue;
@@ -15,12 +15,13 @@ fn main() {
             let lang = match line.get(..6) {
                 Some("  en: ") => 0,
                 Some("  pl: ") => 1,
+                Some("  it: ") => 2,
                 _ => match line.strip_suffix(':').filter(|k| !k.contains([' ', ':', '"'])) {
                     Some(k) => {
                         key = k.to_string();
                         continue;
                     }
-                    None => bad("neither a key nor an en/pl text"),
+                    None => bad("neither a key nor an en/pl/it text"),
                 },
             };
             let text = text(&line[6..]).unwrap_or_else(|why| bad(why));
@@ -29,8 +30,8 @@ fn main() {
             }
         }
     }
-    let [en, pl] = tables.map(|t| t.into_iter().collect::<Vec<_>>());
-    let code = format!("static EN: &[(&str, &str)] = &{en:?};\nstatic PL: &[(&str, &str)] = &{pl:?};\n");
+    let [en, pl, it] = tables.map(|t| t.into_iter().collect::<Vec<_>>());
+    let code = format!("static EN: &[(&str, &str)] = &{en:?};\nstatic PL: &[(&str, &str)] = &{pl:?};\nstatic IT: &[(&str, &str)] = &{it:?};\n");
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("texts.rs"), code).unwrap();
 }
 

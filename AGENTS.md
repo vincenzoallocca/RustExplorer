@@ -1,8 +1,8 @@
 # RustExplorer
 
-A tabbed, dual-pane file manager for Windows 11 in Rust (eframe/egui 0.37). One EXE; English UI by default, Polish in Settings.
+A tabbed, dual-pane file manager for Windows 11 in Rust (eframe/egui 0.37). One EXE; the UI in English, Polish or Italian (Settings), a fresh install in Windows' own language.
 
-Every text the UI shows is a key in `crates/rx-core/locales/*.yml` (both `en` and `pl`), read with `t!`/`plural` (`rx_core::i18n`); `cargo test -p rx-core i18n` fails on a key used in the sources without a text. A layout stored without `lang=` (from before the choice) keeps Polish.
+Every text the UI shows is a key in `crates/rx-core/locales/*.yml` (`en`, `pl` and `it`), read with `t!`/`plural` (`rx_core::i18n`); `cargo test -p rx-core i18n` fails on a key used in the sources without a text. A layout stored without `lang=` (from before the choice) keeps Polish.
 
 ## Commands
 
