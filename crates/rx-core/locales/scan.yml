@@ -8,11 +8,11 @@ scan.clean:
 scan.malicious:
   en: "Threat: %{m} of %{n} engines detected malicious code"
   pl: "Zagrożenie: %{m} z %{n} silników wykryło złośliwy kod"
-  it: "Minaccia: codice dannoso per %{m} motori su %{n}"
+  it: "Minaccia: codice dannoso rilevato da %{m} su %{n} motori"
 scan.suspicious:
   en: "Suspicious: %{m} of %{n} engines flagged it"
   pl: "Podejrzany: %{m} z %{n} silników ma zastrzeżenia"
-  it: "Sospetto: segnalato da %{m} motori su %{n}"
+  it: "Sospetto: segnalato da %{m} su %{n} motori"
 scan.known:
   en: "VirusTotal, %{name}: %{verdict}"
   pl: "VirusTotal, %{name}: %{verdict}"

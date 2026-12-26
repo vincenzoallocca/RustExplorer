@@ -49,6 +49,10 @@ actions.delete:
   en: Delete
   pl: Usuń
   it: Elimina
+actions.recycled:
+  en: "Moved to the Recycle Bin: %{n} · Ctrl+Z to undo"
+  pl: "Przeniesiono do Kosza: %{n} · Ctrl+Z cofa"
+  it: "Nel Cestino: %{n} · Ctrl+Z per annullare"
 actions.new_folder_name:
   en: New folder
   pl: Nowy folder

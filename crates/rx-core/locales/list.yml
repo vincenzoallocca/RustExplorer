@@ -129,20 +129,24 @@ list.empty:
   en: This folder is empty.
   pl: Ten folder jest pusty.
   it: Questa cartella è vuota.
+list.only_hidden:
+  en: "Only hidden files here: %{n}. Ctrl+H shows them."
+  pl: "Są tu tylko ukryte pliki: %{n}. Pokaże je Ctrl+H."
+  it: "Qui ci sono solo file nascosti: %{n}. Ctrl+H li mostra."
 list.no_match:
-  en: No items match your search.
-  pl: Brak elementów pasujących do wyszukiwania.
-  it: Nessun elemento corrisponde alla ricerca.
+  en: No items match your search. Esc clears it.
+  pl: Brak elementów pasujących do wyszukiwania. Esc je czyści.
+  it: Nessun elemento corrisponde alla ricerca. Esc la cancella.
 list.no_match_filter:
-  en: No items match the name filter.
-  pl: Brak elementów pasujących do filtra nazw.
-  it: Nessun elemento corrisponde al filtro per nome.
+  en: No items match the name filter. Click it in the status bar to clear it.
+  pl: Brak elementów pasujących do filtra nazw. Kliknij go na pasku stanu, aby go wyczyścić.
+  it: Nessun elemento corrisponde al filtro per nome. Per toglierlo fai clic sul filtro nella barra di stato.
 
 # ---------- Ten komputer (Pojemność: preview.capacity) ----------
 list.pc.free:
   en: Free space
   pl: Wolne miejsce
-  it: Spazio disponibile
+  it: Disponibile
 list.pc.used:
   en: Used
   pl: Zajęte

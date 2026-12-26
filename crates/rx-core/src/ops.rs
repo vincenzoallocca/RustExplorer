@@ -193,7 +193,7 @@ impl Job {
     /// ("Zakończono: Przenoszenie do Kosza").
     pub fn outcome(&self) -> String {
         match &self.state {
-            State::Done(n) | State::Failed(n) if !n.is_empty() => n.clone(),
+            State::Done(n) | State::Failed(n) if !n.is_empty() => crate::without_code(n),
             State::Done(_) => t!("ops.done", title = self.title),
             _ => self.title.clone(),
         }

@@ -16,7 +16,7 @@ main.drop.refused:
 main.drag.and_more:
   en: "%{name} and %{n} more"
   pl: "%{name} i jeszcze %{n}"
-  it: "%{name} e altri %{n}"
+  it: "%{name} (+%{n})"
 main.drag.move_to:
   en: "Move to “%{to}”"
   pl: "Przenieś do „%{to}”"

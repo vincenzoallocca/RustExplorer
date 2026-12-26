@@ -1152,7 +1152,7 @@ fn main() -> eframe::Result {
     // a folder given on the command line opens there instead of the saved tabs. Taken by its
     // look (a full path that is no flag's value), not asked of the disk: a share that does not
     // answer would hold the window back for seconds; a path that is no folder says so in its list
-    let valued = ["--screenshot", "--select", "--save-icon", "--find", "--search", "--filter", "--click-type", "--type", "--theme", "--size", "--lang", "--pin", "--split-to"];
+    let valued = ["--screenshot", "--select", "--save-icon", "--find", "--search", "--filter", "--click-type", "--type", "--theme", "--size", "--lang", "--pin", "--split-to", "--note"];
     let places: Vec<&str> = (1..args.len()).filter(|&i| !valued.contains(&args[i - 1].as_str())).map(|i| args[i].as_str()).collect();
     // a place only Explorer opens (Recycle Bin, Control Panel, shell:…) goes on to it: as the
     // folder handler this app gets only folders on disk, so only a hand-made start brings one
@@ -1293,6 +1293,8 @@ fn main() -> eframe::Result {
                     app.view = ViewMode::Thumbs;
                 }
                 app.shot_scroll = args.iter().any(|a| a == "--scroll-end").then_some(0);
+                // --note <text>: a note in the status bar
+                app.msg = val("--note");
                 app.shot_type = val("--click-type").map(|t| (t, true)).or_else(|| val("--type").map(|t| (t, false)));
                 // --theme dark|light: the look is fixed (light without it), so a shot never depends
                 // on the test machine's Windows setting

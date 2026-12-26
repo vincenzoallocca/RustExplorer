@@ -121,6 +121,10 @@ bars.view.flat:
   en: Flat view
   pl: Widok płaski
   it: Vista piatta
+bars.view.flat_tip:
+  en: All files of the subfolders in one list, without the folders
+  pl: Wszystkie pliki z podfolderów na jednej liście, bez folderów
+  it: Tutti i file delle sottocartelle in un solo elenco, senza le cartelle
 
 # ---------- title bar menus ----------
 bars.menu.file:
@@ -151,10 +155,18 @@ bars.file.full_tree:
   en: Full folder tree
   pl: Pełne drzewo folderów
   it: Albero completo delle cartelle
+bars.file.full_tree_tip:
+  en: Also shows the neighbouring folders, not only the path to the current one
+  pl: Pokazuje też sąsiednie foldery, nie tylko ścieżkę do bieżącego
+  it: Mostra anche le cartelle vicine, non solo il percorso di quella corrente
 bars.file.lock_format:
   en: Lock format (keep sorting)
   pl: Blokada formatu (zachowaj sortowanie)
   it: Blocca formato (mantieni l'ordinamento)
+bars.file.lock_format_tip:
+  en: Every folder opens with the current sorting instead of its own
+  pl: Każdy folder otwiera się z bieżącym sortowaniem zamiast własnego
+  it: Ogni cartella si apre con l'ordinamento attuale invece del proprio
 bars.file.autostart:
   en: Start with Windows
   pl: Uruchamiaj razem z Windows

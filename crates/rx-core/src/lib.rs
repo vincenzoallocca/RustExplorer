@@ -151,6 +151,14 @@ pub fn fmt_size(b: u64) -> String {
     }
 }
 
+/// An error in Windows' own words, without the " (os error 5)" Rust puts after them.
+pub fn without_code(text: &str) -> String {
+    match text.split_once(" (os error ").and_then(|(before, rest)| Some((before, rest.split_once(')')?.1))) {
+        Some((before, after)) => format!("{before}{}", without_code(after)),
+        None => text.to_string(),
+    }
+}
+
 /// Whole numbers with their thousands grouped: by a (non-breaking) space in Polish, a comma in
 /// English, a point in Italian.
 pub fn group(n: u64) -> String {
@@ -694,6 +702,14 @@ mod tests {
         assert_eq!(fmt_size(1023), "1\u{a0}023 B");
         assert_eq!(fmt_size(1_023_999), "999 kB");
         assert_eq!(fmt_size(1_024_000), "0,97 MB");
+    }
+
+    #[test]
+    fn an_error_loses_its_code_and_nothing_else() {
+        assert_eq!(without_code("Can't rename: Access is denied. (os error 5)"), "Can't rename: Access is denied.");
+        assert_eq!(without_code("a (os error 2); b (os error 32)!"), "a; b!");
+        assert_eq!(without_code("x (os error 5"), "x (os error 5");
+        assert_eq!(without_code("Copied: 3 (2)"), "Copied: 3 (2)");
     }
 
     #[test]

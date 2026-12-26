@@ -366,7 +366,7 @@ impl App {
         }
         if let Some(e) = &self.tabs[self.cur].error {
             ui.add_space(30.0);
-            ui.vertical_centered(|ui| ui.label(RichText::new(t!("list.cant_open", error = e)).color(pal().red)));
+            ui.vertical_centered(|ui| ui.label(RichText::new(t!("list.cant_open", error = rx_core::without_code(e))).color(pal().red)));
             return;
         }
         if self.space {
@@ -425,18 +425,22 @@ impl App {
                 ui.ctx().request_repaint_after(wait);
                 return;
             }
-            let text = if t.loading() {
-                t!("bars.cmd.loading")
+            let text: String = if t.loading() {
+                t!("bars.cmd.loading").into()
             } else if t.found && self.index.is_none() && self.index_busy {
-                t!("list.indexing")
+                t!("list.indexing").into()
             } else if t.search.is_empty() && t.filter.is_empty() {
-                t!("list.empty")
+                // not "empty" while hidden files are there
+                if t.hidden > 0 && !self.show_hidden { t!("list.only_hidden", n = t.hidden) } else { t!("list.empty").into() }
             } else if t.search.is_empty() {
-                t!("list.no_match_filter")
+                t!("list.no_match_filter").into()
             } else {
-                t!("list.no_match")
+                t!("list.no_match").into()
             };
-            ui.painter().text(list_rect.center_top() + vec2(0.0, 80.0), Align2::CENTER_CENTER, text, FontId::proportional(14.0), pal().dim);
+            let mut job = egui::text::LayoutJob::simple(text, FontId::proportional(14.0), pal().dim, (list_rect.width() - 32.0).max(80.0));
+            job.halign = Align::Center;
+            let g = ui.painter().layout_job(job);
+            ui.painter().galley(list_rect.center_top() + vec2(0.0, 80.0 - g.size().y / 2.0), g, pal().dim);
         }
     }
 

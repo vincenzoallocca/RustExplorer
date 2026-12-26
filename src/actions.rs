@@ -2092,14 +2092,19 @@ pub(crate) fn free_name(dir: &Path, stem: &str, ext: &str, taken: &[PathBuf]) ->
     (1..).map(|n| dir.join(name(n))).find(|p| !p.exists() && !taken.contains(p)).unwrap()
 }
 
-/// Delete to the Recycle Bin (off the UI thread): what Ctrl+Z restores, and a note when part of it
-/// was deleted for good.
+/// Delete to the Recycle Bin (off the UI thread): what Ctrl+Z restores, and a note that it does, or
+/// that part of it was deleted for good.
 fn recycled(paths: Vec<PathBuf>) -> (Result<bool, String>, Vec<Msg>) {
     let since = SystemTime::now();
     let ok = sys::recycle(&paths);
     let until = SystemTime::now();
     let (u, note) = rx_core::undo::deleted(&paths, |p| p.symlink_metadata().is_err(), sys::has_bin, since, until);
-    (Ok(ok), std::iter::once(Msg::Undo(u)).chain(note.map(|n| Msg::Note(n.into()))).collect())
+    // nothing was asked before, so it says how to take it back
+    let note = note.map(String::from).or_else(|| match &u {
+        rx_core::undo::Undo::Recycled(binned, ..) if !binned.is_empty() => Some(t!("actions.recycled", n = binned.len())),
+        _ => None,
+    });
+    (Ok(ok), std::iter::once(Msg::Undo(u)).chain(note.map(Msg::Note)).collect())
 }
 
 /// What an operation works on, for the Operacje panel: "a.txt", or "a.txt (+4)" for more.
