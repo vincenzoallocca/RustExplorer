@@ -878,7 +878,7 @@ impl App {
 
     pub(crate) fn rename_box(&mut self, ui: &mut Ui, rect: Rect) {
         let Some(r) = &mut self.rename else { return };
-        let resp = ui.put(rect, egui::TextEdit::singleline(&mut r.text).margin(Margin::symmetric(4, 2)));
+        let resp = ui.put(rect, egui::TextEdit::singleline(&mut r.text).align(Align2::LEFT_CENTER).margin(Margin::symmetric(4, 2)));
         ui.painter().rect_stroke(rect, cr(3.0), Stroke::new(1.0, pal().accent), StrokeKind::Inside);
         if r.fresh {
             resp.request_focus();
