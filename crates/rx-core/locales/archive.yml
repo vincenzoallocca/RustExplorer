@@ -3,111 +3,148 @@ _version: 2
 archive.list_encrypted:
   en: "This archive's file list is encrypted: use Extract to enter the password"
   pl: "Lista plików tego archiwum jest zaszyfrowana: użyj Wypakuj, aby podać hasło"
+  it: "L'elenco dei file di questo archivio è crittografato: usa Estrai per inserire la password"
 archive.cant_open:
   en: "Can't open the archive: %{e}"
   pl: "Nie można otworzyć archiwum: %{e}"
+  it: "Impossibile aprire l'archivio: %{e}"
 archive.no_folder:
   en: "There's no folder “%{inner}” in the archive"
   pl: "W archiwum nie ma folderu „%{inner}”"
+  it: Nell'archivio non c'è la cartella “%{inner}”
 archive.files_encrypted:
   en: "the files are encrypted: use Extract on the whole archive to enter the password"
   pl: "pliki są zaszyfrowane: użyj Wypakuj na całym archiwum, aby podać hasło"
+  it: "i file sono crittografati: usa Estrai sull'intero archivio per inserire la password"
 archive.not_inside:
   en: this isn't a file in an archive
   pl: to nie jest plik w archiwum
+  it: questo non è un file in un archivio
 archive.no_file:
   en: this file isn't in the archive
   pl: nie ma tego pliku w archiwum
+  it: questo file non è nell'archivio
 archive.no_name:
   en: no name
   pl: bez nazwy
+  it: senza nome
 archive.too_many_copies:
   en: too many changed copies of this file
   pl: za dużo zmienionych kopii tego pliku
+  it: troppe copie modificate di questo file
 archive.open_to_see:
   en: Open the file (Enter) to see it
   pl: Otwórz plik (Enter), aby go zobaczyć
+  it: Apri il file (Invio) per vederlo
 archive.too_big:
   en: "A preview from a large archive would take long; open the file (Enter)"
   pl: "Podgląd z dużego archiwum trwałby długo; otwórz plik (Enter)"
+  it: L'anteprima da un archivio grande richiederebbe tempo; apri il file (Invio)
 archive.no_preview:
   en: "No preview: %{e}"
   pl: "Brak podglądu: %{e}"
+  it: "Nessuna anteprima: %{e}"
 archive.extracting_to:
   en: "Extracting to %{place}"
   pl: "Wypakowywanie do %{place}"
+  it: Estrazione in %{place}
 archive.extracted:
   en: "Files extracted: %{n}"
   pl: "Wypakowano plików: %{n}"
+  it: "File estratti: %{n}"
 archive.skipped_more:
   en: "; skipped names not allowed in Windows: %{n}"
   pl: "; pominięte nazwy niedozwolone w Windows: %{n}"
+  it: "; saltati i nomi non ammessi in Windows: %{n}"
 archive.skipped:
   en: "Skipped names not allowed in Windows: %{n}"
   pl: "Pominięte nazwy niedozwolone w Windows: %{n}"
+  it: "Saltati i nomi non ammessi in Windows: %{n}"
 archive.originals_kept:
   en: "; the originals stayed in the archive"
   pl: "; oryginały zostały w archiwum"
+  it: ; gli originali sono rimasti nell'archivio
 archive.originals_kept_source:
   en: The originals stayed in the source archive
   pl: Oryginały zostały w archiwum źródłowym
+  it: Gli originali sono rimasti nell'archivio di origine
 archive.originals_kept_source_more:
   en: "; the originals stayed in the source archive"
   pl: "; oryginały zostały w archiwum źródłowym"
+  it: ; gli originali sono rimasti nell'archivio di origine
 archive.opening:
   en: Opening from archive
   pl: Otwieranie z archiwum
+  it: Apertura dall'archivio
 archive.save.title:
   en: Save changes to the archive?
   pl: Zapisać zmiany w archiwum?
+  it: Salvare le modifiche nell'archivio?
 archive.save.text:
   en: "The file “%{file}” opened from the archive “%{arc}” was saved. Update it in the archive?"
   pl: "Plik „%{file}” otwarty z archiwum „%{arc}” został zapisany. Zaktualizować go w archiwum?"
+  it: Il file “%{file}”, aperto dall'archivio “%{arc}”, è stato salvato. Vuoi aggiornarlo anche nell'archivio?
 archive.save.yes:
   en: Save to archive
   pl: Zapisz w archiwum
+  it: Salva nell'archivio
 archive.nested:
   en: "This archive was opened from another archive: changes wouldn't reach it. Extract it to change it"
   pl: "To archiwum jest otwarte z innego archiwum: zmiany nie trafiłyby do niego. Wypakuj je, aby je zmieniać"
+  it: "Questo archivio è stato aperto da un altro archivio: le modifiche non ci arriverebbero. Estrailo per modificarlo"
 archive.nested_extract:
   en: "This archive was opened from another archive: select files, Copy, and Paste them into a folder"
   pl: "To archiwum jest otwarte z innego archiwum: zaznacz pliki, Kopiuj, i Wklej je w wybranym folderze"
+  it: "Questo archivio è stato aperto da un altro archivio: seleziona i file, scegli Copia e poi Incolla in una cartella"
 archive.rar.title:
   en: RAR archives are read-only
   pl: Archiwum RAR można tylko czytać
+  it: Gli archivi RAR sono di sola lettura
 archive.rar.text:
   en: Only WinRAR creates RAR files. Create a ZIP copy of this archive and go to it? Then repeat the change.
   pl: Pliki RAR tworzy tylko WinRAR. Utworzyć kopię tego archiwum jako ZIP i przejść do niej? Potem powtórz zmianę.
+  it: I file RAR li crea solo WinRAR. Vuoi creare una copia ZIP di questo archivio e aprirla? Poi ripeti la modifica.
 archive.rar.yes:
   en: Create ZIP copy
   pl: Utwórz kopię ZIP
+  it: Crea copia ZIP
 archive.saving:
   en: Saving changes to the archive
   pl: Zapisywanie zmian w archiwum
+  it: Salvataggio delle modifiche nell'archivio
 archive.saved:
   en: "Saved changes to “%{name}”"
   pl: "Zapisano zmiany w „%{name}”"
+  it: Modifiche salvate in “%{name}”
 archive.into_itself:
   en: Can't paste a folder into itself
   pl: Folderu nie można wkleić do niego samego
+  it: Non puoi incollare una cartella dentro se stessa
 archive.pasting:
   en: Pasting into archive
   pl: Wklejanie do archiwum
+  it: Aggiunta all'archivio
 archive.pasted:
   en: "Pasted into “%{name}”"
   pl: "Wklejono do „%{name}”"
+  it: Incollato in “%{name}”
 archive.extracted_to:
   en: "Extracted to “%{dest}” (files: %{n})"
   pl: "Wypakowano do „%{dest}” (plików: %{n})"
+  it: "Estratto in “%{dest}” (file: %{n})"
 archive.extracting_msg:
   en: "Extracting to %{dir}"
   pl: "Wypakowuję do %{dir}"
+  it: Estrazione in %{dir}
 archive.converting:
   en: Creating ZIP copy
   pl: Tworzenie kopii ZIP
+  it: Creazione della copia ZIP
 archive.no_parent:
   en: no folder
   pl: brak folderu
+  it: nessuna cartella
 archive.converted:
   en: "Created “%{name}” (files: %{n}); now you can change it"
   pl: "Utworzono „%{name}” (plików: %{n}); teraz możesz je zmieniać"
+  it: "Creato “%{name}” (file: %{n}); ora puoi modificarlo"

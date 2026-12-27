@@ -129,10 +129,10 @@ pub fn known_type_name(ext: &str, l: i18n::Lang) -> Option<&'static str> {
 /// Sizes as classic Windows file managers show them: base 1024, next unit once the whole part
 /// reaches 1000; whole part < 10 -> 2 decimals, < 100 -> 1, else none; decimals cut off (integer
 /// division) and dropped only when they are all zero ("45 kB", but "1,50 MB"; in English "45 KB",
-/// "1.50 MB", as English Windows writes them).
+/// "1.50 MB", as English Windows writes them, and "45 KB", "1,50 MB" in Italian).
 pub fn fmt_size(b: u64) -> String {
-    let en = i18n::lang() == i18n::Lang::En;
-    let units: [&str; 5] = [if en { "KB" } else { "kB" }, "MB", "GB", "TB", "PB"];
+    let (en, pl) = (i18n::lang() == i18n::Lang::En, i18n::lang() == i18n::Lang::Pl);
+    let units: [&str; 5] = [if pl { "kB" } else { "KB" }, "MB", "GB", "TB", "PB"];
     if b < 1024 {
         return format!("{} B", group(b));
     }
@@ -151,9 +151,22 @@ pub fn fmt_size(b: u64) -> String {
     }
 }
 
-/// Whole numbers with their thousands grouped: by a (non-breaking) space in Polish, a comma in English.
+/// An error in Windows' own words, without the " (os error 5)" Rust puts after them.
+pub fn without_code(text: &str) -> String {
+    match text.split_once(" (os error ").and_then(|(before, rest)| Some((before, rest.split_once(')')?.1))) {
+        Some((before, after)) => format!("{before}{}", without_code(after)),
+        None => text.to_string(),
+    }
+}
+
+/// Whole numbers with their thousands grouped: by a (non-breaking) space in Polish, a comma in
+/// English, a point in Italian.
 pub fn group(n: u64) -> String {
-    let sep = if i18n::lang() == i18n::Lang::En { ',' } else { '\u{a0}' };
+    let sep = match i18n::lang() {
+        i18n::Lang::En => ',',
+        i18n::Lang::Pl => '\u{a0}',
+        i18n::Lang::It => '.',
+    };
     let s = n.to_string();
     let mut out = String::new();
     for (k, c) in s.chars().enumerate() {
@@ -196,10 +209,11 @@ pub fn caption_hit(r: [i32; 4], x: i32, y: i32) -> bool {
 pub fn fmt_time(t: Option<SystemTime>) -> String {
     // dates before 1601 (the start of Windows FILETIME) are left blank
     use chrono::Datelike;
-    // the short date Explorer shows in Polish, and in US English
+    // the short date Explorer shows in Polish, in US English and in Italian
     let format = match i18n::lang() {
         i18n::Lang::Pl => "%d.%m.%Y %H:%M",
         i18n::Lang::En => "%-m/%-d/%Y %-I:%M %p",
+        i18n::Lang::It => "%d/%m/%Y %H:%M",
     };
     t.map(chrono::DateTime::<chrono::Local>::from).filter(|d| d.year() >= 1601).map(|d| d.format(format).to_string()).unwrap_or_default()
 }
@@ -669,6 +683,9 @@ mod tests {
         assert_eq!(fmt_time(Some(t.into())), "3/7/2026 2:05 PM");
         i18n::set_lang(i18n::Lang::Pl);
         assert_eq!(fmt_time(Some(t.into())), "07.03.2026 14:05");
+        i18n::set_lang(i18n::Lang::It);
+        assert_eq!(fmt_time(Some(t.into())), "07/03/2026 14:05");
+        assert_eq!([group(826_734), fmt_size(1023), fmt_size(46_223), fmt_size(1_572_864)], ["826.734", "1.023 B", "45,1 KB", "1,50 MB"]);
     }
 
     #[test]
@@ -685,6 +702,14 @@ mod tests {
         assert_eq!(fmt_size(1023), "1\u{a0}023 B");
         assert_eq!(fmt_size(1_023_999), "999 kB");
         assert_eq!(fmt_size(1_024_000), "0,97 MB");
+    }
+
+    #[test]
+    fn an_error_loses_its_code_and_nothing_else() {
+        assert_eq!(without_code("Can't rename: Access is denied. (os error 5)"), "Can't rename: Access is denied.");
+        assert_eq!(without_code("a (os error 2); b (os error 32)!"), "a; b!");
+        assert_eq!(without_code("x (os error 5"), "x (os error 5");
+        assert_eq!(without_code("Copied: 3 (2)"), "Copied: 3 (2)");
     }
 
     #[test]

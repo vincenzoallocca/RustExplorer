@@ -3,129 +3,172 @@ _version: 2
 preview.pdf_page:
   en: "Page 1 of %{pages}"
   pl: "Strona 1 z %{pages}"
+  it: Pagina 1 di %{pages}
 preview.none:
   en: No preview for this file
   pl: Brak podglądu dla tego pliku
+  it: Nessuna anteprima per questo file
 preview.attr.readonly:
   en: Read-only
   pl: Tylko do odczytu
+  it: Sola lettura
 preview.attr.hidden:
   en: Hidden
   pl: Ukryty
+  it: Nascosto
 preview.attr.system:
   en: System
   pl: Systemowy
+  it: Sistema
 preview.attr.archive:
   en: Archive
   pl: Archiwalny
+  it: Archivio
 preview.attr.compressed:
   en: Compressed
   pl: Skompresowany
+  it: Compresso
 preview.attr.encrypted:
   en: Encrypted
   pl: Zaszyfrowany
+  it: Crittografato
 preview.attr.offline:
   en: Offline
   pl: Offline
+  it: Offline
 preview.title:
   en: Preview
   pl: Podgląd
+  it: Anteprima
 preview.hide:
   en: Hide preview
   pl: Ukryj podgląd
+  it: Nascondi anteprima
 preview.hide_tip:
   en: Hide preview (Alt+P)
   pl: Ukryj podgląd (Alt+P)
+  it: Nascondi anteprima (Alt+P)
 preview.system_folder:
   en: System folder
   pl: Folder systemowy
+  it: Cartella di sistema
 preview.drives:
   en: Drives
   pl: Dyski
+  it: Unità
 preview.free:
   en: Free
   pl: Wolne
+  it: Disponibile
 preview.capacity:
   en: Capacity
   pl: Pojemność
+  it: Capacità
 preview.pick_drive:
   en: Select a drive to see its details
   pl: Zaznacz dysk, aby zobaczyć szczegóły
+  it: Seleziona un'unità per vederne i dettagli
 preview.biggest:
   en: Largest files
   pl: Największe pliki
+  it: File più grandi
 preview.biggest_where:
   en: In this folder and subfolders
   pl: W tym folderze i podfolderach
+  it: In questa cartella e nelle sottocartelle
 preview.results:
   en: Search results
   pl: Wyniki wyszukiwania
+  it: Risultati della ricerca
 preview.all_drives:
   en: All local drives
   pl: Wszystkie dyski lokalne
+  it: Tutte le unità locali
 preview.file_folder:
   en: File folder
   pl: Folder plików
+  it: Cartella di file
 preview.folders:
   en: Folders
   pl: Foldery
+  it: Cartelle
 preview.files:
   en: Files
   pl: Pliki
+  it: File
 preview.size:
   en: Size
   pl: Rozmiar
+  it: Dimensione
 preview.pick_file:
   en: Select a file to see its preview
   pl: Zaznacz plik, aby zobaczyć podgląd
+  it: Seleziona un file per vederne l'anteprima
 preview.counts:
   en: "Folders: %{d}   Files: %{f}"
   pl: "Folderów: %{d}   Plików: %{f}"
+  it: "Cartelle: %{d}   File: %{f}"
 preview.files_here:
   en: "Files in this folder: %{size}"
   pl: "Pliki w tym folderze: %{size}"
+  it: "File in questa cartella: %{size}"
 preview.zoom_in:
   en: Zoom in
   pl: Powiększ obraz
+  it: Ingrandisci
 preview.zoom_out:
   en: Zoom out
   pl: Pomniejsz obraz
+  it: Riduci
 preview.cloud_only:
   en: This file is only in the cloud, so the preview doesn't download it.
   pl: Plik jest tylko w chmurze, więc podgląd go nie pobiera.
+  it: Questo file è solo nel cloud, quindi l'anteprima non lo scarica.
 preview.download:
   en: Download to preview
   pl: Pobierz, aby zobaczyć podgląd
+  it: Scarica per vedere l'anteprima
 preview.modified:
   en: Date modified
   pl: Zmodyfikowany
+  it: Ultima modifica
 preview.added:
   en: Added here
   pl: Dodany tutaj
+  it: Aggiunto qui
 preview.attributes:
   en: Attributes
   pl: Atrybuty
+  it: Attributi
 preview.cloud.online:
   en: "Only in the cloud\ndownloads when opened"
   pl: "Tylko w chmurze\npobierze się przy otwarciu"
+  it: "Solo nel cloud\nsi scarica all'apertura"
 preview.cloud.local:
   en: On this device
   pl: Na tym urządzeniu
+  it: Su questo dispositivo
 preview.cloud.pinned:
   en: Always on this device
   pl: Zawsze na tym urządzeniu
+  it: Sempre su questo dispositivo
 preview.cloud:
   en: Cloud
   pl: Chmura
+  it: Cloud
 preview.document:
   en: Document
   pl: Dokument
+  it: Documento
 preview.dimensions:
   en: Dimensions
   pl: Wymiary
+  it: Risoluzione
 preview.open:
   en: Open
   pl: Otwórz
+  it: Apri
 preview.properties:
   en: Properties
   pl: Właściwości
+  it: Proprietà

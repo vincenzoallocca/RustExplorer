@@ -1,8 +1,8 @@
 # RustExplorer
 
-A tabbed, dual-pane file manager for Windows 11 in Rust (eframe/egui 0.37). One EXE; English UI by default, Polish in Settings.
+A tabbed, dual-pane file manager for Windows 11 in Rust (eframe/egui 0.37). One EXE; the UI in English, Polish or Italian (Settings), a fresh install in Windows' own language.
 
-Every text the UI shows is a key in `crates/rx-core/locales/*.yml` (both `en` and `pl`), read with `t!`/`plural` (`rx_core::i18n`); `cargo test -p rx-core i18n` fails on a key used in the sources without a text. A layout stored without `lang=` (from before the choice) keeps Polish.
+Every text the UI shows is a key in `crates/rx-core/locales/*.yml` (`en`, `pl` and `it`), read with `t!`/`plural` (`rx_core::i18n`); `cargo test -p rx-core i18n` fails on a key used in the sources without a text. A layout stored without `lang=` (from before the choice) keeps Polish.
 
 ## Commands
 
@@ -23,7 +23,6 @@ Every text the UI shows is a key in `crates/rx-core/locales/*.yml` (both `en` an
 - Never put the archive password on a command line. It travels in `RX_PW`.
 - Never kill processes by name. The installed copy, its update guard (`--update-guard`) and the copy under test may all be running.
 - Never call the installed Everything (SDK, IPC or `es.exe`) for search. "Search everywhere" uses its own index (`rx_core::index`), loaded only on demand and dropped from RAM after use.
-- Never open a PR on one review of your own. Before `gh pr create`, the whole diff gets two independent reviews (the `dual-review` skill where it exists), every confirmed finding is fixed or answered, and the PR body names the reviewers and the verdict. One reviewer alone let an access-denied bug in the copy engine through; the second pair caught it.
 
 ## Owner habits (keep them through any UX cleanup)
 

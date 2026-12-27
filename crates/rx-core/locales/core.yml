@@ -1,203 +1,262 @@
 # Texts of rx-core's own rules (formatting, plurals, undo, operations) and words the whole app shares.
-# Each key has `en` and `pl`; a plural key has the forms of each language: en one/other, pl one/few/many.
+# Each key has `en`, `pl` and `it`; a plural key has the forms of each language: en and it one/other, pl one/few/many.
 _version: 2
 
 # ---------- shared ----------
 pc.this:
   en: This PC
   pl: Ten komputer
+  it: Questo PC
 common.cancel:
   en: Cancel
   pl: Anuluj
+  it: Annulla
 common.close:
   en: Close
   pl: Zamknij
+  it: Chiudi
 
 # ---------- plurals (the word after a number) ----------
 drives.one:
   en: drive
   pl: dysk
+  it: unità
 drives.few:
   pl: dyski
 drives.many:
   pl: dysków
 drives.other:
   en: drives
+  it: unità
 folders.one:
   en: folder
   pl: folder
+  it: cartella
 folders.few:
   pl: foldery
 folders.many:
   pl: folderów
 folders.other:
   en: folders
+  it: cartelle
 operations.one:
   en: operation
   pl: operacja
+  it: operazione
 operations.few:
   pl: operacje
 operations.many:
   pl: operacji
 operations.other:
   en: operations
+  it: operazioni
 
 # ---------- how long ago ----------
 ago.now:
   en: just now
   pl: przed chwilą
+  it: poco fa
 ago.min:
   en: "%{m} min ago"
   pl: "%{m} min temu"
+  it: "%{m} min fa"
 ago.hr:
   en: "%{h} hr ago"
   pl: "%{h} godz. temu"
+  it: "%{h} h fa"
 ago.hr_min:
   en: "%{h} hr %{m} min ago"
   pl: "%{h} godz. %{m} min temu"
+  it: "%{h} h %{m} min fa"
 ago.added:
   en: "added %{ago}"
   pl: "dodano %{ago}"
+  it: aggiunto %{ago}
 
 # ---------- file types (they win over the shell's, which mix languages) ----------
 type.pdf:
   en: PDF Document
   pl: Dokument PDF
+  it: Documento PDF
 type.word:
   en: Word Document
   pl: Dokument Word
+  it: Documento di Word
 type.excel:
   en: Excel Worksheet
   pl: Arkusz Excel
+  it: Foglio di Excel
 type.powerpoint:
   en: PowerPoint Presentation
   pl: Prezentacja PowerPoint
+  it: Presentazione di PowerPoint
 type.odt:
   en: OpenDocument Text
   pl: Dokument tekstowy OpenDocument
+  it: Testo OpenDocument
 type.ods:
   en: OpenDocument Spreadsheet
   pl: Arkusz OpenDocument
+  it: Foglio di calcolo OpenDocument
 type.txt:
   en: Text Document
   pl: Dokument tekstowy
+  it: Documento di testo
 type.md:
   en: Markdown Document
   pl: Dokument Markdown
+  it: Documento Markdown
 type.csv:
   en: CSV File
   pl: Plik CSV
+  it: File CSV
 type.json:
   en: JSON File
   pl: Plik JSON
+  it: File JSON
 type.yaml:
   en: YAML File
   pl: Plik YAML
+  it: File YAML
 type.toml:
   en: TOML File
   pl: Plik TOML
+  it: File TOML
 type.log:
   en: Log File
   pl: Dziennik (log)
+  it: File di log
 type.ps1:
   en: PowerShell Script
   pl: Skrypt PowerShell
+  it: Script di PowerShell
 type.bat:
   en: Batch File
   pl: Skrypt wsadowy
+  it: File batch
 type.bak:
   en: Backup File
   pl: Kopia zapasowa
+  it: Copia di backup
 type.png:
   en: PNG Image
   pl: Obraz PNG
+  it: Immagine PNG
 type.jpeg:
   en: JPEG Image
   pl: Obraz JPEG
+  it: Immagine JPEG
 type.gif:
   en: GIF Image
   pl: Obraz GIF
+  it: Immagine GIF
 type.svg:
   en: SVG Image
   pl: Obraz SVG
+  it: Immagine SVG
 type.mp4:
   en: MP4 Video
   pl: Wideo MP4
+  it: Video MP4
 type.mp3:
   en: MP3 Audio
   pl: Dźwięk MP3
+  it: Audio MP3
 type.zip:
   en: Compressed (zipped) Folder
   pl: Folder skompresowany (zip)
+  it: Cartella compressa (ZIP)
 
 # ---------- file operations ----------
 ops.queued:
   en: "Queued: starts in %{t}"
   pl: "W kolejce: start za %{t}"
+  it: "In coda: inizia tra %{t}"
 ops.of:
   en: "%{done} of %{total}"
   pl: "%{done} z %{total}"
+  it: "%{done} di %{total}"
 ops.summary:
   en: "%{size} · %{took} · avg %{speed}"
   pl: "%{size} · %{took} · śr. %{speed}"
+  it: "%{size} · %{took} · media %{speed}"
 ops.done:
   en: "Done: %{title}"
   pl: "Zakończono: %{title}"
+  it: "Completato: %{title}"
 ops.finishing:
   en: finishing…
   pl: kończę…
+  it: quasi finito…
 ops.left:
   en: "%{t} left"
   pl: "zostało %{t}"
+  it: ancora %{t}
 
 # ---------- Ctrl+Z ----------
 undo.do:
   en: "Undo %{what}"
   pl: "Cofnij %{what}"
+  it: Annulla %{what}
 undo.done:
   en: "Undone: %{what}"
   pl: "Cofnięto %{what}"
+  it: "Annullato: %{what}"
 undo.cant:
   en: "Can't undo %{what}"
   pl: "Nie da się cofnąć %{what}"
+  it: "Impossibile annullare: %{what}"
 # what Undo::label names (Polish: accusative after Cofnij)
 undo.what.rename:
   en: rename
   pl: zmianę nazwy
+  it: rinomina
 undo.what.move:
   en: move
   pl: przeniesienie
+  it: spostamento
 undo.what.delete:
   en: delete
   pl: usunięcie
+  it: eliminazione
 undo.what.copy:
   en: copy
   pl: kopiowanie
+  it: copia
 undo.what.new_folder:
   en: new folder
   pl: utworzenie folderu
+  it: nuova cartella
 undo.what.bak:
   en: .bak copy
   pl: kopię .bak
+  it: copia .bak
 # what cannot be taken back (Polish: genitive after "Nie da się cofnąć")
 undo.what.copy_taken:
   en: a copy onto names already in use
   pl: kopiowania na zajęte nazwy
+  it: una copia su nomi già in uso
 undo.what.move_taken:
   en: a move onto names already in use
   pl: przeniesienia na zajęte nazwy
+  it: uno spostamento su nomi già in uso
 undo.what.move_partial:
   en: a move that stopped half way
   pl: przeniesienia przerwanego w połowie
+  it: uno spostamento interrotto a metà
 undo.what.no_bin:
   en: a delete from a drive without a Recycle Bin
   pl: usunięcia z dysku bez Kosza
+  it: un'eliminazione da un'unità senza Cestino
 undo.what.archive:
   en: an archive operation
   pl: operacji na archiwum
+  it: un'operazione su un archivio
 undo.note.no_bin:
   en: "Deleted permanently (this drive has no Recycle Bin): this can't be undone"
   pl: "Usunięto na stałe (ten dysk nie ma Kosza): tego nie da się cofnąć"
+  it: "Eliminato per sempre (questa unità non ha il Cestino): non si può annullare"
 undo.note.part_no_bin:
   en: "Some items were deleted permanently (drive without a Recycle Bin): Ctrl+Z restores only what is in the Recycle Bin"
   pl: "Część usunięto na stałe (dysk bez Kosza): Ctrl+Z przywróci tylko to, co jest w Koszu"
+  it: "Alcuni elementi sono stati eliminati per sempre (unità senza Cestino): Ctrl+Z ripristina solo ciò che è nel Cestino"

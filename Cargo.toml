@@ -15,7 +15,7 @@ rx-sys = { path = "crates/rx-sys" }
 rx-update = { path = "crates/rx-update" }
 rx-archive = { path = "crates/rx-archive" }
 rx-scan = { path = "crates/rx-scan" }
-eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wgpu_no_default_features", "persistence", "glow"] }
+eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "wgpu_no_default_features", "persistence", "glow"] }
 # OpenGL (glow) draws the window; wgpu with only DirectX 12 (eframe's "wgpu" feature would also build
 # Vulkan, GL and Metal) is the fallback when OpenGL does not start (src/main.rs)
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl", "dx12"] }
@@ -28,6 +28,8 @@ raw-window-handle = "0.6"
 
 [profile.release]
 opt-level = 3
+# the smallest EXE, but minutes on one core at every build: for publishing. Day to day: `cargo build`
+# (seconds after an edit), or `cargo build --profile ci` for an optimised program
 lto = "fat"
 codegen-units = 1
 strip = true
@@ -39,11 +41,50 @@ inherits = "release"
 lto = "off"
 codegen-units = 16
 
+# built for size: what runs once, rarely or never (the DirectX 12 fallback, window events, settings,
+# the network). Anything that draws, lists or decodes stays at 3: built for size, scrolling
+# Thumbnails took about 40% more CPU
+[profile.release.package]
+rust-explorer = { opt-level = "s" }
+wgpu = { opt-level = "z" }
+wgpu-core = { opt-level = "z" }
+wgpu-hal = { opt-level = "z" }
+wgpu-types = { opt-level = "z" }
+wgpu-naga-bridge = { opt-level = "z" }
+naga = { opt-level = "z" }
+naga-types = { opt-level = "z" }
+egui-wgpu = { opt-level = "z" }
+gpu-allocator = { opt-level = "z" }
+codespan-reporting = { opt-level = "z" }
+winit = { opt-level = "z" }
+accesskit = { opt-level = "z" }
+accesskit_consumer = { opt-level = "z" }
+accesskit_windows = { opt-level = "z" }
+accesskit_winit = { opt-level = "z" }
+tray-icon = { opt-level = "z" }
+muda = { opt-level = "z" }
+arboard = { opt-level = "z" }
+glutin = { opt-level = "z" }
+glutin-winit = { opt-level = "z" }
+ron = { opt-level = "z" }
+serde = { opt-level = "z" }
+serde_core = { opt-level = "z" }
+serde_json = { opt-level = "z" }
+aho-corasick = { opt-level = "z" }
+ureq = { opt-level = "z" }
+url = { opt-level = "z" }
+idna = { opt-level = "z" }
+icu_normalizer = { opt-level = "z" }
+icu_properties = { opt-level = "z" }
+native-tls = { opt-level = "z" }
+schannel = { opt-level = "z" }
+rx-update = { opt-level = "z" }
+rx-scan = { opt-level = "z" }
+
 [profile.dev]
 opt-level = 1
-
-[profile.dev.package."*"]
-opt-level = 3
+# enough for a panic's file and line, and much less to write and link
+debug = "line-tables-only"
 
 [patch.crates-io]
 windows-link = { path = "patches/windows-link" }

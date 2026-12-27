@@ -3,42 +3,56 @@ _version: 2
 treemap.loading:
   en: Loading the drive index…
   pl: Wczytuję indeks dysków…
+  it: Caricamento dell'indice delle unità…
 treemap.title:
   en: Map
   pl: Mapa
+  it: Mappa
 treemap.hint:
   en: "· click a tile to go there; right-click: delete to Recycle Bin"
   pl: "· kliknij kafelek, aby tam przejść; prawy przycisk: usuń do Kosza"
+  it: "· clic su un blocco per aprirlo; clic destro: sposta nel Cestino"
 treemap.not_indexed:
   en: This folder isn't in the drive index (a network drive or a folder newer than the index)
   pl: Tego folderu nie ma w indeksie dysków (dysk sieciowy albo folder nowszy niż indeks)
+  it: Questa cartella non è nell'indice delle unità (un'unità di rete o una cartella più recente dell'indice)
 treemap.empty:
   en: This folder takes up no space
   pl: Ten folder nie zajmuje miejsca
+  it: Questa cartella non occupa spazio
 treemap.folder:
   en: folder
   pl: folder
+  it: cartella
 treemap.file:
   en: file
   pl: plik
+  it: file
 treemap.tip:
   en: "%{path}\n%{what} · %{size} · %{pct}% of what is shown here"
   pl: "%{path}\n%{what} · %{size} · %{pct} % tego, co tu widać"
+  it: "%{path}\n%{what} · %{size} · %{pct}% di ciò che si vede qui"
 treemap.open:
   en: Open
   pl: Otwórz
+  it: Apri
 treemap.reveal:
   en: Show in list
   pl: Pokaż na liście
+  it: Mostra nell'elenco
 treemap.copy_path:
   en: Copy path
   pl: Kopiuj ścieżkę
+  it: Copia percorso
 treemap.recycle:
   en: Delete to Recycle Bin
   pl: Usuń do Kosza
+  it: Sposta nel Cestino
 treemap.above:
   en: Folders above it
   pl: Foldery nad nim
+  it: Cartelle superiori
 treemap.recycle_folder:
   en: Delete folder to Recycle Bin
   pl: Usuń folder do Kosza
+  it: Sposta la cartella nel Cestino

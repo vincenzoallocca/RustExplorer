@@ -190,7 +190,7 @@ się nie da, a poleceń z menu Windows program nie cofa.
 - **Bez zmiany nazw wielu plików naraz, porównywania i synchronizacji folderów, tagów, FTP i wtyczek.**
 - **RAR tylko do odczytu**: przeglądanie i wypakowanie, bez zmian w środku. Zaszyfrowany 7z da się wypakować, ale nie zmienić;
   ZIP zmienisz tylko wtedy, gdy nie musi w nim zostać żaden wpis ze starym szyfrowaniem ZipCrypto.
-- **Dwa języki**: angielski i polski.
+- **Trzy języki**: angielski, polski i włoski. Nowa instalacja przyjmuje język Windows; wybór jest w **Plik → Ustawienia → Language / Język / Lingua**.
 - **Bez podpisu cyfrowego**, więc Windows może ostrzec przy pierwszym uruchomieniu (niżej).
 - **Ścieżki dłuższe niż 260 znaków** działają przy listowaniu, zmianie nazwy i własnym kopiowaniu,
   ale usuwanie przez powłokę Windows, otwieranie, właściwości i miniatury mogą na nich nadal zawodzić.
@@ -371,10 +371,10 @@ flowchart LR
   naraz (1 na dysku talerzowym), z postępem w bajtach. Przeniesienie w obrębie woluminu to zmiana
   nazwy; między dyskami źródło każdego pliku, który został skopiowany i od tamtej
   pory się nie zmienił, znika po zakończeniu kopiowania (także po anulowaniu); po błędzie kopiowania źródło zostaje bez zmian.
-- **Miniatury**: najwyżej 500 tekstur, a po przekroczeniu znikają najdawniej rysowane; wątek
+- **Miniatury**: najwyżej 256 tekstur, a po przekroczeniu znikają najdawniej rysowane; wątek
   wczytuje je w kolejności zamawiania i pomija kafelki, które zdążyły zniknąć z ekranu. Folder
-  3000 plików przewinięty do końca w Miniaturach zajmuje 141 MB pamięci prywatnej (przed limitem
-  364 MB), a folder 12 000 plików staje na ok. 185 MB.
+  4700 plików przewinięty do końca w Miniaturach zajmuje 136 MB pamięci prywatnej (155 MB przy
+  dawnym limicie 500; GeForce GTX 1050 Ti).
 - **Schowek, przeciąganie i menu Windows** (`rx-sys`: moduły `clip` i `menu`): Kopiuj i Wytnij
   kładą w schowku ten sam obiekt danych co Eksplorator (`CF_HDROP` z „Preferred DropEffect”,
   `OleSetClipboard`, zostaje po zamknięciu programu), a przeciąganie na zewnątrz podaje go

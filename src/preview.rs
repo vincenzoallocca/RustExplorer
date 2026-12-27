@@ -3,7 +3,7 @@
 use super::*;
 
 pub(crate) fn to_color_image(img: image::DynamicImage) -> ColorImage {
-    let rgba = img.to_rgba8();
+    let rgba = img.into_rgba8();
     ColorImage::from_rgba_unmultiplied([rgba.width() as usize, rgba.height() as usize], rgba.as_raw())
 }
 
@@ -32,7 +32,6 @@ pub(crate) fn build_preview(path: &Path, px: u32, read: bool) -> Raw {
     let ext = ext_of(&name);
     // only in the cloud: reading the content would download the file, so until that is asked for
     // (Act::CloudFetch, then `read`) it shows the shell's thumbnail; the attributes are read fresh, recalling nothing
-    use std::os::windows::fs::MetadataExt;
     if !read && std::fs::symlink_metadata(path).is_ok_and(|m| rx_core::only_in_cloud(m.file_attributes())) {
         let img = sys::shell_thumbnail(path, 512, true).map(|(w, h, px)| ColorImage::from_rgba_premultiplied([w, h], &px));
         return Raw::Cloud(img, IMAGE_EXT.contains(&ext.as_str()) || TEXT_EXT.contains(&ext.as_str()) || ext == "pdf");
@@ -40,7 +39,9 @@ pub(crate) fn build_preview(path: &Path, px: u32, read: bool) -> Raw {
     if IMAGE_EXT.contains(&ext.as_str()) {
         if let Ok(img) = image::open(path) {
             let info = format!("{} × {} px", img.width(), img.height());
-            return Raw::Image(to_color_image(img.thumbnail(1600, 1600)), info);
+            // thumbnail() would also blow a small picture up to 1600
+            let img = if img.width().max(img.height()) > 1600 { img.thumbnail(1600, 1600) } else { img };
+            return Raw::Image(to_color_image(img), info);
         }
     }
     if ext == "pdf" {
@@ -169,6 +170,10 @@ impl App {
             } else {
                 (name, t!("preview.file_folder"))
             };
+            // a folder that could not be read is not an empty one: the list says what is wrong
+            if t.error.is_some() {
+                return details(ui, &name, kind, vec![]);
+            }
             details(ui, &name, kind, vec![(t!("preview.folders"), group(dirs)), (t!("preview.files"), group(files)), (t!("preview.size"), fmt_size(bytes))]);
             ui.add_space(10.0);
             ui.add(egui::Label::new(RichText::new(t!("preview.pick_file")).color(pal().dim)).wrap());

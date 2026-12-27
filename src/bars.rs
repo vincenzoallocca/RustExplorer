@@ -22,6 +22,7 @@ fn text_field(ui: &mut Ui, text: &mut String, width: f32, hint: String, lead: Op
                     .id(egui::Id::unique(id))
                     .frame(egui::Frame::NONE)
                     .margin(Margin::symmetric(2, 0))
+                    .align(Align2::LEFT_CENTER)
                     .hint_text(hint)
                     .desired_width(ui.available_width() - 30.0),
             );
@@ -104,7 +105,7 @@ impl App {
                 let title = (egui::AtomExt::atom_size(icon(ic::SETTINGS, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("bars.file.settings")));
                 ui.menu_button(title, |ui| {
                     let _g = menu_style(ui);
-                    // in both languages, so it is found in either; the next frame is drawn in it, the
+                    // in every language, so it is found in any; the next frame is drawn in it, the
                     // tray menu is renamed, every row (also of results, which no refresh reads again)
                     // gets its type name in it, and the folders are read again; the layout stores it (lang=)
                     let title = (egui::AtomExt::atom_size(icon(ic::GLOBE, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(t!("main.settings.language")));
@@ -123,10 +124,10 @@ impl App {
                         }
                     });
                     ui.separator();
-                    if check_item(ui, ic::CHECK, self.tree_full, t!("bars.file.full_tree"), "") {
+                    if check_entry(ui, ic::CHECK, self.tree_full, t!("bars.file.full_tree"), "").on_hover_text(t!("bars.file.full_tree_tip")).clicked() {
                         self.tree_full = !self.tree_full;
                     }
-                    if check_item(ui, ic::CHECK, self.lock_format, t!("bars.file.lock_format"), "") {
+                    if check_entry(ui, ic::CHECK, self.lock_format, t!("bars.file.lock_format"), "").on_hover_text(t!("bars.file.lock_format_tip")).clicked() {
                         self.lock_format = !self.lock_format;
                     }
                     // at sign-in it starts in the tray; an update swaps the EXE in place, so the entry stays right
@@ -212,7 +213,7 @@ impl App {
                 if ui.add_enabled_ui(self.split, |ui| menu_item(ui, ic::SWITCH, t!("bars.view.switch_pane"), "Tab")).inner {
                     p.push(Act::SwitchPane);
                 }
-                if check_item(ui, ic::CHECK, self.tabs[cur].flat, t!("bars.view.flat"), "") {
+                if check_entry(ui, ic::CHECK, self.tabs[cur].flat, t!("bars.view.flat"), "").on_hover_text(t!("bars.view.flat_tip")).clicked() {
                     p.push(Act::ToggleFlat);
                 }
                 if check_item(ui, ic::CHECK, self.show_hidden, t!("bars.view.show_hidden"), "Ctrl+H") {
@@ -414,12 +415,15 @@ impl App {
                 named(&r, egui::Role::Button, t!("bars.tool.view"));
             }
             // which build is running, at a glance (the owner asked for it up here), in the room the
-            // toolbar leaves, cut short in a narrow window; the build id on hover. Not selectable: a
+            // toolbar leaves, none when it does not fit whole (O programie has it too); the build id on hover. Not selectable: a
             // selectable label takes drags, and this is where the title bar is grabbed to move the window
             let (version, build) = update::version();
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(12.0);
-                ui.add(egui::Label::new(RichText::new(t!("bars.version", v = version)).size(12.0).color(pal().dim)).truncate().selectable(false)).on_hover_text(build);
+                let label = ui.painter().layout_no_wrap(t!("bars.version", v = version), FontId::proportional(12.0), pal().dim);
+                if label.size().x + 12.0 <= ui.available_width() {
+                    ui.add(egui::Label::new(label).selectable(false)).on_hover_text(build);
+                }
             });
         });
     }
@@ -475,7 +479,7 @@ impl App {
             inner.spacing_mut().item_spacing.x = 0.0;
             inner.spacing_mut().button_padding = vec2(6.0, 2.0);
             if let Some(text) = &mut self.addr_edit {
-                let r = inner.add(egui::TextEdit::singleline(text).frame(egui::Frame::NONE).desired_width(f32::INFINITY));
+                let r = inner.add(egui::TextEdit::singleline(text).frame(egui::Frame::NONE).align(Align2::LEFT_CENTER).desired_width(f32::INFINITY));
                 // lost_focus first: asked for focus before it, the box took it back from every click
                 // elsewhere, so editing never ended and no other field could be typed in
                 if r.lost_focus() {
@@ -533,10 +537,10 @@ impl App {
                             ui.add_enabled(false, egui::Button::new(if read { t!("bars.nav.no_subfolders") } else { t!("bars.cmd.loading") }));
                         }
                         egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
-                            for k in kids {
-                                let name = self.dname(&k);
+                            for k in kids.iter() {
+                                let name = self.dname(k);
                                 if cmd(ui, &name, "") {
-                                    self.pending.push(Act::Goto(k));
+                                    self.pending.push(Act::Goto(k.clone()));
                                 }
                             }
                         });
@@ -762,10 +766,12 @@ impl App {
             t!("bars.status.right_pane")
         };
         let (mut dirs, mut files, mut sd, mut sf, mut sb, mut tb) = (0, 0, 0, 0, 0u64, 0u64);
+        // no path is looked up any more once the whole selection is found
+        let mut left = t.sel.len();
         for &i in &t.view {
             let e = &t.all[i];
-            let s = t.sel.contains(&e.path);
-            if s {
+            if left > 0 && t.sel.contains(&e.path) {
+                left -= 1;
                 sb += e.size.unwrap_or(0);
                 if e.dir { sd += 1 } else { sf += 1 }
             }
@@ -840,6 +846,9 @@ impl App {
             // the room the counts and the counter take (10 + spacing before the counter, a frameless button)
             let text_w = ui.painter().layout_job(job.clone()).size().x;
             let hid_w = hid.as_ref().map_or(0.0, |h| 16.0 + ui.painter().layout_no_wrap(h.0.clone(), font.clone(), h.1).size().x);
+            // a note answers what was just done: up to 320 points of it go before the free space and
+            // the counts, which in a narrow window left it no room at all (44: gaps and its ×)
+            let note_w = self.msg.as_deref().map_or(0.0, |m| (44.0 + ui.painter().layout_no_wrap(rx_core::without_code(m), font.clone(), pal().text).size().x).min(320.0));
             // the controls on the right take their place first; the counts get what is left
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
@@ -857,7 +866,8 @@ impl App {
                 ui.add(egui::Separator::default().shrink(6.0));
                 ui.add_space(10.0);
                 // the same filled pill as the view modes; both panes work on Ten komputer too
-                if toggle_icon(ui, ic::PREVIEW, self.show_preview, true, t!("bars.view.preview"), t!("bars.view.preview_tip")) {
+                let fits = self.preview_fits(ui.ctx().content_rect().width());
+                if toggle_icon(ui, ic::PREVIEW, self.show_preview && fits, fits, t!("bars.view.preview"), t!("bars.view.preview_tip")) {
                     self.show_preview = !self.show_preview;
                 }
                 if toggle_icon(ui, ic::SPLIT, self.split, true, t!("bars.view.split"), t!("bars.view.split_tip")) {
@@ -868,7 +878,7 @@ impl App {
                 if let Some(&(_, free, total)) = self.disk.as_ref().filter(|_| !pc) {
                     let label = t!("bars.status.disk_free", free = fmt_size(free), total = fmt_size(total));
                     // the free space gives way first, before the counts are cut (bar 80, two spacings)
-                    let need = 92.0 + ui.painter().layout_no_wrap(label.clone(), font.clone(), pal().text).size().x + text_w + hid_w;
+                    let need = 92.0 + ui.painter().layout_no_wrap(label.clone(), font.clone(), pal().text).size().x + text_w + hid_w + note_w;
                     if total > 0 && ui.available_width() >= need {
                         let (r, _) = ui.allocate_exact_size(vec2(80.0, 6.0), Sense::hover());
                         let used = 1.0 - free as f32 / total as f32;
@@ -897,7 +907,7 @@ impl App {
                     // what does not fit is cut here, never drawn under the controls on the right
                     ui.set_clip_rect(ui.clip_rect().intersect(Rect::everything_left_of(left.right())));
                     // the counts end in an ellipsis before the counter gives way
-                    job.wrap = egui::text::TextWrapping::truncate_at_width((ui.available_width() - hid_w).max(0.0));
+                    job.wrap = egui::text::TextWrapping::truncate_at_width((ui.available_width() - hid_w - note_w).max(0.0));
                     ui.label(ui.painter().layout_job(job));
                     if let Some((text, col, tip)) = hid {
                         ui.add_space(10.0);
@@ -912,7 +922,7 @@ impl App {
                         ui.add(egui::Spinner::new().size(12.0));
                         ui.label(t!("bars.status.indexing")).on_hover_text(t!("bars.status.indexing_tip"));
                     }
-                    if let Some(m) = self.msg.clone() {
+                    if let Some(m) = self.msg.as_deref().map(rx_core::without_code) {
                         ui.add_space(16.0);
                         // a note goes after NOTE_SECS from when it first showed, or at its ×; the
                         // pointer on it keeps it while it is read

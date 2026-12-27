@@ -249,7 +249,7 @@ impl App {
                 ui.label(RichText::new(t!("treemap.above")).color(pal().dim).small());
             }
             for p in above {
-                ui.menu_button(format!("{}  {}", ic::CHEV_R, name(&p)), |ui| {
+                ui.menu_button((egui::AtomExt::atom_size(icon(ic::OPEN, 14.0).color(pal().dim), vec2(16.0, 16.0)), RichText::new(name(&p))), |ui| {
                     let _g = menu_style(ui);
                     if menu_item(ui, ic::OPEN, t!("treemap.open"), "") {
                         self.pending.push(Act::Goto(p.clone()));

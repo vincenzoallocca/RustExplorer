@@ -3,24 +3,32 @@ _version: 2
 listing.type.folder:
   en: File folder
   pl: Folder plików
+  it: Cartella di file
 listing.type.file:
   en: File
   pl: Plik
+  it: File
 listing.type.ext:
   en: "%{ext} File"
   pl: "Plik %{ext}"
+  it: File %{ext}
 listing.read_crashed:
   en: reading stopped by an internal error
   pl: odczyt przerwany przez wewnętrzny błąd
+  it: lettura interrotta da un errore interno
 listing.drive_no_link:
   en: Google Drive didn't give this file's address
   pl: Google Drive nie podał adresu tego pliku
+  it: Google Drive non ha fornito l'indirizzo di questo file
 listing.drive_not_uploaded:
   en: The file isn't uploaded to Google Drive yet
   pl: Plik nie jest jeszcze wysłany na Dysk Google
+  it: Il file non è ancora stato caricato su Google Drive
 listing.index_loading:
   en: Loading the drive index, try again in a moment
   pl: Wczytuję indeks dysków, spróbuj za chwilę
+  it: Caricamento dell'indice delle unità, riprova tra un attimo
 listing.not_indexed:
   en: This folder isn't in the drive index (e.g. a network drive or a folder newer than the index)
   pl: Tego folderu nie ma w indeksie dysków (np. dysk sieciowy albo folder nowszy niż indeks)
+  it: Questa cartella non è nell'indice delle unità (ad esempio un'unità di rete o una cartella più recente dell'indice)

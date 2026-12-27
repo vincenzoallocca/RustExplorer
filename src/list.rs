@@ -366,7 +366,7 @@ impl App {
         }
         if let Some(e) = &self.tabs[self.cur].error {
             ui.add_space(30.0);
-            ui.vertical_centered(|ui| ui.label(RichText::new(t!("list.cant_open", error = e)).color(pal().red)));
+            ui.vertical_centered(|ui| ui.label(RichText::new(t!("list.cant_open", error = rx_core::without_code(e))).color(pal().red)));
             return;
         }
         if self.space {
@@ -425,16 +425,22 @@ impl App {
                 ui.ctx().request_repaint_after(wait);
                 return;
             }
-            let text = if t.loading() {
-                t!("bars.cmd.loading")
+            let text: String = if t.loading() {
+                t!("bars.cmd.loading").into()
             } else if t.found && self.index.is_none() && self.index_busy {
-                t!("list.indexing")
+                t!("list.indexing").into()
             } else if t.search.is_empty() && t.filter.is_empty() {
-                t!("list.empty")
+                // not "empty" while hidden files are there
+                if t.hidden > 0 && !self.show_hidden { t!("list.only_hidden", n = t.hidden) } else { t!("list.empty").into() }
+            } else if t.search.is_empty() {
+                t!("list.no_match_filter").into()
             } else {
-                t!("list.no_match")
+                t!("list.no_match").into()
             };
-            ui.painter().text(list_rect.center_top() + vec2(0.0, 80.0), Align2::CENTER_CENTER, text, FontId::proportional(14.0), pal().dim);
+            let mut job = egui::text::LayoutJob::simple(text, FontId::proportional(14.0), pal().dim, (list_rect.width() - 32.0).max(80.0));
+            job.halign = Align::Center;
+            let g = ui.painter().layout_job(job);
+            ui.painter().galley(list_rect.center_top() + vec2(0.0, 80.0 - g.size().y / 2.0), g, pal().dim);
         }
     }
 
@@ -574,7 +580,7 @@ impl App {
     /// `row_h` must be the pitch show_rows uses, so callers zero item_spacing.y first.
     pub(crate) fn scroll_offset(&mut self, row_h: f32, per_row: usize, height: f32) -> Option<f32> {
         let t = &mut self.tabs[self.cur];
-        if height <= 0.0 || t.dirty || (t.focus.is_some() && t.view.is_empty()) {
+        if height <= 0.0 || t.dirty || t.scroll_to.is_none() || (t.focus.is_some() && t.view.is_empty()) {
             return None;
         }
         let missing = t.focus.as_ref().is_some_and(|f| !t.view.iter().any(|&k| &t.all[k].path == f));
@@ -651,7 +657,7 @@ impl App {
                 let cloud = self.cloud_mark(&e);
                 resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListItem, true, selected, item_label(&e, cloud)));
                 let focused = t.focus.as_ref() == Some(&e.path);
-                let cut = self.cut && self.clip.contains(&e.path);
+                let cut = self.is_cut(&e.path);
                 let p = ui.painter().clone();
                 let row = Rect::from_min_max(pos2(x0, rect.top() + 1.0), pos2(x0 + name_w + cw.iter().sum::<f32>(), rect.bottom() - 1.0));
                 if selected {
@@ -696,14 +702,18 @@ impl App {
                 if self.rename.as_ref().is_some_and(|r| r.path == e.path) {
                     self.rename_box(ui, name_rect);
                 } else {
-                    let g = p.layout(e.name.clone(), font.clone(), dim_text, f32::INFINITY);
-                    let clip = p.with_clip_rect(name_rect.intersect(p.clip_rect()));
-                    let mut after = name_rect.left() + g.size().x;
                     // where a cloud file is: one quiet column at the right end of Nazwa, as Explorer's "Stan"
                     let right = name_rect.right() - cloud.map_or(0.0, |_| 22.0);
                     // VirusTotal's verdict, right after the name; a long name gives way to both
                     // shortcut: 30 px is room for a 3-digit ring at this size
                     let vt = self.vt_report(&e.path, e.modified);
+                    // a long name ends in "…" and shows whole on hover
+                    let g = one_line(&p, &e.name, font.clone(), dim_text, right - name_rect.left() - vt.as_ref().map_or(0.0, |_| 42.0));
+                    if g.elided {
+                        resp.clone().on_hover_text(&e.name);
+                    }
+                    let clip = p.with_clip_rect(name_rect.intersect(p.clip_rect()));
+                    let mut after = name_rect.left() + g.size().x;
                     let vt_x = vt.as_ref().map(|_| (after + 8.0).min(right - 30.0));
                     let name_end = vt_x.map_or(right, |x| x - 4.0);
                     let name_clip = p.with_clip_rect(Rect::from_min_max(name_rect.min, pos2(name_end, name_rect.bottom())).intersect(p.clip_rect()));
@@ -815,12 +825,16 @@ impl App {
             paths.sort_by_key(|p| p != &e.path);
             resp.dnd_set_drag_payload(Dragged(paths, from, e.kind));
         }
-        if !e.dir || archive::is_inside(&e.path) {
+        if !e.dir {
             return;
         }
         // files from another program: by where the pointer is (egui does not see it move then)
         let ext = self.ext.as_ref().filter(|x| resp.interact_rect.contains(x.0)).cloned();
         let Some(d) = resp.dnd_hover_payload::<Dragged>().or_else(|| ext.as_ref().map(|x| x.1.clone())) else { return };
+        // asks the disk, so only during a drag
+        if archive::is_inside(&e.path) {
+            return;
+        }
         // a folder row is never a way through to the pane behind it, also when it cannot take the drop
         self.drop_on_row = true;
         // not into a dragged folder or below it, nor where the items already are
@@ -843,10 +857,7 @@ impl App {
         self.tabs[self.cur].focus.is_none()
             && !self.inactive_pane
             && self.tree_focus.is_none()
-            && !self.about
-            && self.ask_pw.is_none()
-            && self.ask_pack.is_none()
-            && self.ask.is_none()
+            && !self.dialog_open()
             && !ctx.text_edit_focused()
             && ctx.memory(|m| m.focused().is_none())
             && !crate::ops::popup_blocks(ctx)
@@ -864,9 +875,14 @@ impl App {
         }
     }
 
+    /// Drawn greyed: cut, waiting for its paste. Compared as text: per part it took ms with thousands cut.
+    fn is_cut(&self, p: &Path) -> bool {
+        self.cut && self.clip.iter().any(|c| c.as_os_str() == p.as_os_str())
+    }
+
     pub(crate) fn rename_box(&mut self, ui: &mut Ui, rect: Rect) {
         let Some(r) = &mut self.rename else { return };
-        let resp = ui.put(rect, egui::TextEdit::singleline(&mut r.text).margin(Margin::symmetric(4, 2)));
+        let resp = ui.put(rect, egui::TextEdit::singleline(&mut r.text).align(Align2::LEFT_CENTER).margin(Margin::symmetric(4, 2)));
         ui.painter().rect_stroke(rect, cr(3.0), Stroke::new(1.0, pal().accent), StrokeKind::Inside);
         if r.fresh {
             resp.request_focus();
@@ -966,8 +982,13 @@ impl App {
                         if let Some(c) = cloud {
                             paint_cloud(&p, pos2(irect.left() + 4.0, irect.bottom() - 12.0), c, 20.0);
                         }
-                        let col = item_color(&e, self.cut && self.clip.contains(&e.path));
-                        let g = p.layout(e.name.clone(), FontId::proportional(13.0), col, tw - 14.0);
+                        let col = item_color(&e, self.is_cut(&e.path));
+                        let mut job = egui::text::LayoutJob::simple(e.name.clone(), FontId::proportional(13.0), col, tw - 14.0);
+                        job.wrap.max_rows = 2;
+                        let g = p.layout_job(job);
+                        if g.elided {
+                            resp.clone().on_hover_text(&e.name);
+                        }
                         let clip = p.with_clip_rect(Rect::from_min_max(pos2(tile.left(), tile.top() + 92.0), tile.max).intersect(p.clip_rect()));
                         clip.galley(pos2(tile.center().x - g.size().x / 2.0, tile.top() + 92.0), g, col);
                     }
@@ -1022,10 +1043,6 @@ impl App {
                     new_in = Some(side);
                 }
                 self.file_list(ui);
-                // a hairline of accent round the pane commands go to, so a paste never lands in the other
-                if is_active {
-                    ui.painter().rect_stroke(rect, cr(0.0), Stroke::new(1.0, pal().accent.gamma_multiply(0.55)), StrokeKind::Inside);
-                }
                 self.tab_drop_zone(ui, rect, side);
                 self.inactive_pane = false;
             });
@@ -1076,7 +1093,7 @@ pub(crate) fn drive_fill(used: f32) -> Color32 {
     if used > DRIVE_RED {
         pal().red
     } else if used > 0.8 {
-        Color32::from_rgb(0xC7, 0x77, 0x00)
+        pal().warn
     } else {
         pal().accent
     }
@@ -1123,8 +1140,8 @@ fn veil_hidden(p: &Painter, e: &Entry, r: Rect, bg: Color32) {
 
 /// Where a cloud file is, `h` across with its left edge at `at`, as Explorer marks it: a blue
 /// cloud when it is only in the cloud, a green tick in a green ring when it is on this device,
-/// a white tick on green when it is kept here always. Returns the mark's width.
-fn paint_cloud(p: &Painter, at: egui::Pos2, c: Cloud, h: f32) -> f32 {
+/// a white tick on green when it is kept here always.
+fn paint_cloud(p: &Painter, at: egui::Pos2, c: Cloud, h: f32) {
     let m = pos2(at.x + h / 2.0, at.y);
     // the tick's circle is as wide as the cloud glyph, not as its white disc, so the two weigh the same
     let r = h * 0.36;
@@ -1144,5 +1161,4 @@ fn paint_cloud(p: &Painter, at: egui::Pos2, c: Cloud, h: f32) -> f32 {
             p.text(m, Align2::CENTER_CENTER, ic::CHECK, icon_font(h * 0.4), k.on_accent);
         }
     }
-    h
 }

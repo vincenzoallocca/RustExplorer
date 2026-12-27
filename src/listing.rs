@@ -826,18 +826,15 @@ impl App {
             return;
         };
         let path = self.tabs[self.cur].path.clone();
-        let id = match self.space_data() {
-            Some(d) => ix.find_in(&d.kids, &path),
-            None => ix.find(&path),
-        };
-        let Some(id) = id else {
+        let Some(d) = self.space_data() else { return };
+        let gone = d.gone.clone();
+        let Some(id) = ix.find_in(&d.kids, &path) else {
             self.msg = Some(t!("listing.not_indexed").into());
             return;
         };
-        let gone = self.space_data.as_ref().map(|d| &d.1.gone);
-        let (ids, total) = ix.largest(Some(id), BIGGEST_CAP + gone.map_or(0, |g| g.len()));
+        let (ids, total) = ix.largest(Some(id), BIGGEST_CAP + gone.len());
         let t = &mut self.tabs[self.cur];
-        t.all = ids.iter().filter(|i| gone.is_none_or(|g| !g.contains(i))).take(BIGGEST_CAP).map(|&i| hit_entry(ix.hit(i as usize))).collect();
+        t.all = ids.iter().filter(|i| !gone.contains(i)).take(BIGGEST_CAP).map(|&i| hit_entry(ix.hit(i as usize))).collect();
         (t.found, t.biggest, t.found_total, t.error, t.dirty) = (true, true, total, None, true);
         t.asked.cancel();
         t.sel.clear();

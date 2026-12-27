@@ -66,6 +66,28 @@ impl App {
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
     }
 
+    /// Zakończ: at once, or while files are being copied or packed after a question (ending the
+    /// process there would leave half-written files under their final names). Asked for again
+    /// while it waits for them, it no longer does.
+    pub(crate) fn ask_quit(&mut self, ctx: &egui::Context) {
+        if self.busy.load(AO::SeqCst) == 0 || self.leaving {
+            return self.quit(ctx);
+        }
+        self.show_window(ctx);
+        // a question already open (an edited file to put back into its archive) is answered first
+        if self.ask.is_some() {
+            return;
+        }
+        self.ask = Some(archive::Ask { title: t!("tray.busy.title").into(), text: t!("tray.busy.text").into(), yes: t!("tray.busy.yes").into(), act: Act::ExitCancel });
+    }
+
+    fn show_window(&mut self, ctx: &egui::Context) {
+        (self.hidden, self.focus_pending) = (false, true);
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+    }
+
     /// Hides the window to the tray, or minimizes it when there is no tray to bring it back from.
     #[allow(clippy::wrong_self_convention)] // "to the tray", a move of the window, not a conversion
     pub(crate) fn to_tray(&mut self, ctx: &egui::Context) {
@@ -102,13 +124,14 @@ impl App {
         for t in msgs {
             match t {
                 TrayMsg::Toggle if !self.hidden && !ctx.input(|i| i.viewport().minimized.unwrap_or(false)) => self.to_tray(ctx),
-                TrayMsg::Show | TrayMsg::Toggle => {
-                    (self.hidden, self.focus_pending) = (false, true);
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                }
-                TrayMsg::Quit => self.quit(ctx),
+                TrayMsg::Show | TrayMsg::Toggle => self.show_window(ctx),
+                TrayMsg::Quit => self.ask_quit(ctx),
+            }
+        }
+        if self.leaving && !self.quitting {
+            match self.busy.load(AO::SeqCst) {
+                0 => self.quit(ctx),
+                _ => ctx.request_repaint_after(std::time::Duration::from_millis(300)),
             }
         }
         // a window still minimized cannot take the front, and the restore lands a frame later

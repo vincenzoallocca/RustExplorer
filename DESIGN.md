@@ -78,7 +78,7 @@ typography:
     fontSize: "12px"
     fontWeight: 400
   mono:
-    fontFamily: "monospace"
+    fontFamily: "Consolas"
     fontSize: "12.5px"
 rounded:
   sm: "4px"
@@ -165,7 +165,7 @@ components:
     backgroundColor: "{colors.white-field}"
     textColor: "{colors.navy-ink}"
     rounded: "{rounded.sm}"
-    padding: "5px 10px"
+    padding: "3px 10px"
     height: "32px"
   menu:
     backgroundColor: "{colors.white-field}"
@@ -244,7 +244,7 @@ Midnight-navy enamel around a porcelain (or night) ground, with saturated transi
 
 **Display Font:** none
 **Body Font:** Bahnschrift (with Segoe UI Variable, then Segoe UI, for missing letters)
-**Label/Mono Font:** Bahnschrift at 12px; egui's monospace at 12.5px for code
+**Label/Mono Font:** Bahnschrift at 12px; Consolas at 12.5px for code
 
 **Character:** Bahnschrift is the DIN of railway signage, shipped with Windows since 10 1709, loaded as one variable font at two instances (`wght` 400 as the proportional family, 600 as the `semibold` family). If the file is missing, the stack falls back to Segoe UI Variable / Segoe UI and the window still works.
 

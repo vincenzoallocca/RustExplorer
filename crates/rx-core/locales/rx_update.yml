@@ -3,3 +3,4 @@ _version: 2
 rx_update.local:
   en: "%{v} (local)"
   pl: "%{v} lokalna"
+  it: "%{v} (locale)"

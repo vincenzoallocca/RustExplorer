@@ -22,6 +22,10 @@ impl App {
         if focused && std::mem::take(&mut self.tree_scroll) && out_of_view {
             resp.scroll_to_me(None);
         }
+        // off screen there is nothing to draw (a station gives the next one its line; a screen reader may click)
+        if !way && !current && !focused && !resp.clicked() && !ui.is_rect_visible(rect) {
+            return open;
+        }
         let p = ui.painter();
         let row = rect.shrink2(vec2(4.0, 1.0));
         if current {
@@ -61,9 +65,7 @@ impl App {
         let color = if self.tree_dim.contains(id) { pal().dim } else { pal().text };
         // depth 0 is only the group headers (Widok główny, Zakładki, Ten komputer)
         let font = if depth == 0 { FontId::new(14.0, FontFamily::Name("semibold".into())) } else { FontId::proportional(14.0) };
-        let mut job = egui::text::LayoutJob::simple_singleline(label.to_string(), font, color);
-        job.wrap = egui::text::TextWrapping::truncate_at_width(max_w.max(10.0));
-        let galley = p.layout_job(job);
+        let galley = one_line(p, label, font, color, max_w);
         let elided = galley.elided;
         p.galley(pos2(x + 44.0, rect.center().y - galley.size().y / 2.0), galley, color);
         let resp = if elided { resp.on_hover_text(label) } else { resp };
@@ -118,9 +120,11 @@ impl App {
         }
         let next = on_way.then(|| here.ancestors().find(|a| a.parent() == Some(path)).map(Path::to_path_buf)).flatten();
         if all {
-            for k in self.kids(path, ui.ctx()) {
-                let name = self.tree_label(&k);
-                self.tree_dir(ui, &k, &name, Kind::Folder, depth + 1, false, Some(&k) == next.as_ref());
+            for k in self.kids(path, ui.ctx()).iter() {
+                // the shell takes about 0.3 ms a name: asked only for rows on screen
+                let seen = ui.is_rect_visible(Rect::from_min_size(ui.cursor().min, vec2(1.0, 28.0)));
+                let name = if seen { self.tree_label(k) } else { file_label(k) };
+                self.tree_dir(ui, k, &name, Kind::Folder, depth + 1, false, Some(k) == next.as_ref());
             }
             // a hidden folder on the way is not among the listed ones
             if let Some(n) = next.filter(|n| !self.tree_kids.get(path).is_some_and(|k| k.contains(n))) {
@@ -160,9 +164,8 @@ impl App {
         }
         // in the label column of the folders it stands for, as one more of them
         let x = rect.left() + 10.0 + depth as f32 * 12.0 + 44.0;
-        // cut at the row's end (the scrollbar's side), not drawn under it
-        let p = p.with_clip_rect(rect.shrink2(vec2(4.0, 0.0)).intersect(p.clip_rect()));
-        p.text(pos2(x, rect.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.5), pal().dim);
+        let g = one_line(p, &text, FontId::proportional(12.5), pal().dim, rect.right() - x - 8.0);
+        p.galley(pos2(x, rect.center().y - g.size().y / 2.0), g, pal().dim);
         resp.on_hover_text(t!("tree.more_tip")).clicked()
     }
 

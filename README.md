@@ -189,7 +189,7 @@ undone, and commands from the Windows menu are not undone by the program.
 - **No batch renaming, folder comparison or synchronisation, tags, FTP or plugins.**
 - **RAR is read-only**: browse and extract, no changes inside. An encrypted 7z can be extracted but not changed;
   a ZIP can be changed only if no entry with old-style ZipCrypto encryption has to stay in it.
-- **Two languages**: English and Polish.
+- **Three languages**: English, Polish and Italian. A fresh install takes the language of Windows; the choice is in **File → Settings → Language**.
 - **Not code-signed**, so Windows may warn on the first start (see below).
 - **Paths longer than 260 characters** work for listing, renaming and the program's own copy, but deleting
   through the Windows shell, opening, properties and thumbnails may still fail on them.
@@ -368,10 +368,10 @@ flowchart LR
   time (1 on a hard disk), with progress in bytes. A move within a volume is a rename; between drives
   the source of each file that was copied and has not changed since goes once the copying ends (also
   after a cancel); after a copy error the source stays as it was.
-- **Thumbnails**: at most 500 textures; past that, the least recently drawn ones disappear. A thread
+- **Thumbnails**: at most 256 textures; past that, the least recently drawn ones disappear. A thread
   loads them in the order they were requested and skips tiles that have already left the screen. A
-  folder of 3000 files scrolled to the end in Thumbnails uses 141 MB of private memory (364 MB before
-  the limit), and a folder of 12,000 files levels off at about 185 MB.
+  folder of 4700 files scrolled to the end in Thumbnails uses 136 MB of private memory (155 MB with
+  the earlier limit of 500; GeForce GTX 1050 Ti).
 - **Clipboard, dragging and the Windows menu** (`rx-sys`: the `clip` and `menu` modules): Copy and
   Cut put the same data object on the clipboard as Explorer does (`CF_HDROP` with "Preferred
   DropEffect", `OleSetClipboard`, which survives closing the program), and dragging out hands it to

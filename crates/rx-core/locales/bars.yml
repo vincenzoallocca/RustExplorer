@@ -6,393 +6,532 @@ _version: 2
 bars.cmd.new_tab:
   en: New tab
   pl: Nowa karta
+  it: Nuova scheda
 bars.cmd.close_tab:
   en: Close tab
   pl: Zamknij kartę
+  it: Chiudi scheda
 bars.cmd.new_folder:
   en: New folder
   pl: Nowy folder
+  it: Nuova cartella
 bars.cmd.add_bookmark:
   en: Add to bookmarks
   pl: Dodaj do zakładek
+  it: Aggiungi ai Preferiti
 bars.cmd.terminal:
   en: Open in Terminal
   pl: Otwórz terminal tutaj
+  it: Apri nel terminale
 bars.cmd.properties:
   en: Properties
   pl: Właściwości
+  it: Proprietà
 bars.cmd.cut:
   en: Cut
   pl: Wytnij
+  it: Taglia
 bars.cmd.copy:
   en: Copy
   pl: Kopiuj
+  it: Copia
 bars.cmd.paste:
   en: Paste
   pl: Wklej
+  it: Incolla
 bars.cmd.rename:
   en: Rename
   pl: Zmień nazwę
+  it: Rinomina
 bars.cmd.delete:
   en: Delete
   pl: Usuń
+  it: Elimina
 bars.cmd.copy_path:
   en: Copy path
   pl: Kopiuj ścieżkę
+  it: Copia percorso
 bars.cmd.select_all:
   en: Select all
   pl: Zaznacz wszystko
+  it: Seleziona tutto
 bars.cmd.invert:
   en: Invert selection
   pl: Odwróć zaznaczenie
+  it: Inverti selezione
 bars.cmd.name_filter:
   en: Name filter…
   pl: Filtr nazw…
+  it: Filtra per nome…
 bars.cmd.refresh:
   en: Refresh
   pl: Odśwież
+  it: Aggiorna
 bars.cmd.make_bak:
   en: Create .bak copy
   pl: Utwórz kopię .bak
+  it: Crea copia .bak
 bars.cmd.open:
   en: Open
   pl: Otwórz
+  it: Apri
 bars.cmd.open_new_tab:
   en: Open in new tab
   pl: Otwórz w nowej karcie
+  it: Apri in una nuova scheda
 bars.cmd.loading:
   en: Loading…
   pl: Wczytuję…
+  it: Caricamento…
 bars.cmd.space_off:
   en: Turn off disk usage
   pl: Wyłącz analizę miejsca
+  it: Chiudi analisi spazio
 
 # ---------- view ----------
 bars.view.details:
   en: Details
   pl: Szczegóły
+  it: Dettagli
 bars.view.thumbs:
   en: Thumbnails
   pl: Miniatury
+  it: Miniature
 bars.view.details_thumbs:
   en: Details with thumbnails
   pl: Szczegóły z miniaturami
+  it: Dettagli con miniature
 bars.view.preview:
   en: Preview pane
   pl: Panel podglądu
+  it: Riquadro di anteprima
 bars.view.preview_tip:
   en: Preview pane (Alt+P)
   pl: Panel podglądu (Alt+P)
+  it: Riquadro di anteprima (Alt+P)
 bars.view.split:
   en: Split view
   pl: Widok z podziałem
+  it: Vista divisa
 bars.view.split_tip:
   en: Split view (F3)
   pl: Widok z podziałem (F3)
+  it: Vista divisa (F3)
 bars.view.flat:
   en: Flat view
   pl: Widok płaski
+  it: Vista piatta
+bars.view.flat_tip:
+  en: All files of the subfolders in one list, without the folders
+  pl: Wszystkie pliki z podfolderów na jednej liście, bez folderów
+  it: Tutti i file delle sottocartelle in un solo elenco, senza le cartelle
 
 # ---------- title bar menus ----------
 bars.menu.file:
   en: File
   pl: Plik
+  it: File
 bars.menu.edit:
   en: Edit
   pl: Edycja
+  it: Modifica
 bars.menu.view:
   en: View
   pl: Widok
+  it: Visualizza
 bars.menu.tools:
   en: Tools
   pl: Narzędzia
+  it: Strumenti
 bars.file.open_explorer:
   en: Open in File Explorer
   pl: Otwórz w Eksploratorze
+  it: Apri in Esplora file
 bars.file.settings:
   en: Settings
   pl: Ustawienia
+  it: Impostazioni
 bars.file.full_tree:
   en: Full folder tree
   pl: Pełne drzewo folderów
+  it: Albero completo delle cartelle
+bars.file.full_tree_tip:
+  en: Also shows the neighbouring folders, not only the path to the current one
+  pl: Pokazuje też sąsiednie foldery, nie tylko ścieżkę do bieżącego
+  it: Mostra anche le cartelle vicine, non solo il percorso di quella corrente
 bars.file.lock_format:
   en: Lock format (keep sorting)
   pl: Blokada formatu (zachowaj sortowanie)
+  it: Blocca formato (mantieni l'ordinamento)
+bars.file.lock_format_tip:
+  en: Every folder opens with the current sorting instead of its own
+  pl: Każdy folder otwiera się z bieżącym sortowaniem zamiast własnego
+  it: Ogni cartella si apre con l'ordinamento attuale invece del proprio
 bars.file.autostart:
   en: Start with Windows
   pl: Uruchamiaj razem z Windows
+  it: Avvia con Windows
 bars.file.crash_reports:
   en: Send crash reports
   pl: Wysyłaj raporty o awariach
+  it: Invia segnalazioni di arresto anomalo
 bars.file.crash_reports_tip:
   en: "Anonymous: app version, Windows version and the place in the code where the app crashed. No file names or content."
   pl: "Anonimowo: wersja aplikacji, wersja Windows i miejsce w kodzie, w którym aplikacja się wywróciła. Bez nazw plików i treści."
+  it: "Anonime: versione dell'app, versione di Windows e punto del codice in cui l'app si è bloccata. Nessun nome o contenuto dei file."
 bars.file.autostart_error:
   en: "Start with Windows: %{error}"
   pl: "Uruchamianie z Windows: %{error}"
+  it: "Avvio con Windows: %{error}"
 bars.file.folder_handler:
   en: Open folders with %{app}
   pl: Otwieraj foldery w %{app}
+  it: Apri le cartelle con %{app}
 bars.file.folder_handler_tip:
   en: "Folders and drives opened in Windows or other apps, and Win+E, open here. This PC, the Recycle Bin and Control Panel stay in Explorer. Unticking puts the previous setting back exactly. Untick it before moving or deleting the app, or folders will not open."
   pl: "Foldery i dyski otwierane w Windows lub innych programach oraz Win+E otwierają się tutaj. Ten komputer, Kosz i Panel sterowania zostają w Eksploratorze. Odznaczenie przywraca dokładnie poprzednie ustawienie. Odznacz je przed przeniesieniem lub usunięciem aplikacji, inaczej foldery się nie otworzą."
+  it: Le cartelle e le unità aperte da Windows o da altre app, e Win+E, si aprono qui. Questo PC, il Cestino e il Pannello di controllo restano in Esplora file. Togliendo la spunta torna esattamente l'impostazione di prima. Toglila prima di spostare o eliminare l'app, altrimenti le cartelle non si apriranno.
 bars.file.folder_handler_error:
   en: "Open folders with %{app}: %{error}"
   pl: "Otwieranie folderów w %{app}: %{error}"
+  it: "Apertura delle cartelle con %{app}: %{error}"
 bars.file.vt_key:
   en: VirusTotal key…
   pl: Klucz VirusTotal…
+  it: Chiave VirusTotal…
 bars.file.about:
   en: About
   pl: O programie
+  it: Informazioni
 bars.file.exit:
   en: Exit
   pl: Zakończ
+  it: Esci
 bars.file.exit_tip:
   en: Quits the program (closing the window only minimizes it)
   pl: Kończy działanie programu (zamknięcie okna tylko je minimalizuje)
+  it: Termina il programma (chiudere la finestra lo riduce solo a icona)
 bars.edit.undo:
   en: Undo
   pl: Cofnij
+  it: Annulla
 bars.view.switch_pane:
   en: Switch pane
   pl: Przełącz panel
+  it: Passa all'altro riquadro
 bars.view.show_hidden:
   en: Show hidden files
   pl: Pokaż ukryte pliki
+  it: Mostra file nascosti
 bars.view.zoom_in:
   en: Zoom in
   pl: Powiększ
+  it: Ingrandisci
 bars.view.zoom_out:
   en: Zoom out
   pl: Pomniejsz
+  it: Riduci
 bars.view.zoom_reset:
   en: Actual size
   pl: Rzeczywisty rozmiar
+  it: Dimensioni effettive
 bars.view.theme:
   en: Theme
   pl: Motyw
+  it: Tema
 bars.view.theme_system:
   en: System
   pl: Systemowy
+  it: Sistema
 bars.view.theme_light:
   en: Light
   pl: Jasny
+  it: Chiaro
 bars.view.theme_dark:
   en: Dark
   pl: Ciemny
+  it: Scuro
 bars.tools.space:
   en: Disk usage (what takes up space)
   pl: Analiza miejsca (co zajmuje dysk)
+  it: Analisi spazio (cosa occupa il disco)
 bars.tools.whole_drive:
   en: "Whole drive %{name}"
   pl: "Cały dysk %{name}"
+  it: Intera unità %{name}
 bars.tools.all_drives:
   en: All drives (This PC)
   pl: Wszystkie dyski (Ten komputer)
+  it: Tutte le unità (Questo PC)
 bars.tools.this_folder:
   en: "Current folder: %{name}"
   pl: "Bieżący folder: %{name}"
+  it: "Cartella corrente: %{name}"
 bars.tools.calc_sizes:
   en: Calculate folder sizes
   pl: Oblicz wielkości folderów
+  it: Calcola dimensioni cartelle
 bars.tools.extract:
   en: Extract archive (ZIP, 7z, RAR)
   pl: Wypakuj archiwum (ZIP, 7z, RAR)
+  it: Estrai archivio (ZIP, 7z, RAR)
 bars.tools.pack:
   en: Compress… (ZIP or 7z)
   pl: Spakuj… (ZIP lub 7z)
+  it: Comprimi… (ZIP o 7z)
 
 # ---------- toolbar ----------
 bars.tool.new_folder_tip:
   en: New folder (Ctrl+Shift+N)
   pl: Nowy folder (Ctrl+Shift+N)
+  it: Nuova cartella (Ctrl+Maiusc+N)
 bars.tool.cut:
   en: Cut (Ctrl+X)
   pl: Wytnij (Ctrl+X)
+  it: Taglia (Ctrl+X)
 bars.tool.copy:
   en: Copy (Ctrl+C)
   pl: Kopiuj (Ctrl+C)
+  it: Copia (Ctrl+C)
 bars.tool.paste:
   en: Paste (Ctrl+V)
   pl: Wklej (Ctrl+V)
+  it: Incolla (Ctrl+V)
 bars.tool.rename:
   en: Rename (F2)
   pl: Zmień nazwę (F2)
+  it: Rinomina (F2)
 bars.tool.delete:
   en: Delete (Delete)
   pl: Usuń (Delete)
+  it: Elimina (Canc)
 bars.tool.sort:
   en: Sort
   pl: Sortuj
+  it: Ordina
 bars.tool.view:
   en: View
   pl: Wyświetl
+  it: Visualizza
 bars.sort.asc:
   en: Ascending
   pl: Rosnąco
+  it: Crescente
 bars.sort.desc:
   en: Descending
   pl: Malejąco
+  it: Decrescente
 
 # ---------- address bar and search ----------
 bars.nav.back:
   en: Back (Alt+←)
   pl: Wstecz (Alt+←)
+  it: Indietro (Alt+←)
 bars.nav.forward:
   en: Forward (Alt+→)
   pl: Dalej (Alt+→)
+  it: Avanti (Alt+→)
 bars.nav.up:
   en: Up (Backspace)
   pl: W górę (Backspace)
+  it: Cartella superiore (Backspace)
 bars.nav.refresh_tip:
   en: Refresh (F5)
   pl: Odśwież (F5)
+  it: Aggiorna (F5)
 bars.nav.no_subfolders:
   en: No subfolders
   pl: Brak podfolderów
+  it: Nessuna sottocartella
 bars.nav.subfolders:
   en: Subfolders
   pl: Podfoldery
+  it: Sottocartelle
 bars.nav.type_path:
   en: Click to type a path (Ctrl+L)
   pl: Kliknij, aby wpisać ścieżkę (Ctrl+L)
+  it: Fai clic per scrivere un percorso (Ctrl+L)
 bars.search.clear:
   en: Clear (Esc)
   pl: Wyczyść (Esc)
+  it: Cancella (Esc)
 bars.search.filter_lead:
   en: "Filter:"
   pl: "Filtr:"
+  it: "Filtro:"
 bars.search.hint_all:
   en: Search all drives
   pl: Szukaj na wszystkich dyskach
+  it: Cerca in tutte le unità
 bars.search.hint_here:
   en: "Search %{name}"
   pl: "Przeszukaj: %{name}"
+  it: Cerca in %{name}
 bars.search.tip_filter:
   en: The name filter stays when you change folders
   pl: Filtr nazw zostaje przy zmianie folderu
+  it: Il filtro resta anche quando cambi cartella
 bars.search.tip_all:
   en: File names on all local drives; with several words all of them must appear, *.pdf searches by extension
   pl: Nazwy plików na wszystkich dyskach lokalnych; przy kilku słowach muszą wystąpić wszystkie, *.pdf szuka po rozszerzeniu
+  it: Nomi dei file su tutte le unità locali; con più parole devono esserci tutte, *.pdf cerca per estensione
 bars.search.tip_here:
   en: Search the current folder (Ctrl+F)
   pl: Szukaj w bieżącym folderze (Ctrl+F)
+  it: Cerca nella cartella corrente (Ctrl+F)
 bars.search.everywhere:
   en: Search everywhere
   pl: Szukaj wszędzie
+  it: Cerca ovunque
 bars.search.everywhere_off_tip:
   en: Back to searching the current folder
   pl: Wróć do szukania w bieżącym folderze
+  it: Torna a cercare nella cartella corrente
 bars.search.everywhere_tip:
   en: "Search everywhere: on all local drives, like Everything"
   pl: "Szukaj wszędzie: na wszystkich dyskach lokalnych, jak Everything"
+  it: "Cerca ovunque: in tutte le unità locali, come Everything"
 bars.search.filter_off_tip:
   en: Back to searching the current folder (Ctrl+F)
   pl: Wróć do wyszukiwania w bieżącym folderze (Ctrl+F)
+  it: Torna a cercare nella cartella corrente (Ctrl+F)
 bars.search.filter_tip:
   en: Name filter, e.g. *.pdf;*.jpg; stays when you change folders (Ctrl+Shift+F)
   pl: Filtr nazw, np. *.pdf;*.jpg; zostaje przy zmianie folderu (Ctrl+Shift+F)
+  it: Filtro per nome, ad esempio *.pdf;*.jpg; resta quando cambi cartella (Ctrl+Maiusc+F)
 bars.search.filter:
   en: Name filter
   pl: Filtr nazw
+  it: Filtro per nome
 
 # ---------- tab strip ----------
 bars.tab.new_tip:
   en: New tab (Ctrl+T)
   pl: Nowa karta (Ctrl+T)
+  it: Nuova scheda (Ctrl+T)
 bars.tab.middle_click:
   en: Middle-click closes the tab
   pl: Środkowy klik zamyka kartę
+  it: Un clic con la rotellina chiude la scheda
 bars.tab.pin:
   en: Pin tab to this folder
   pl: Przypnij kartę do tego folderu
+  it: Fissa la scheda a questa cartella
 bars.tab.unpin:
   en: Unpin tab
   pl: Odepnij kartę
+  it: Sblocca scheda
 bars.tab.pinned_to:
   en: "Pinned to %{path}: returns there when you switch to another tab"
   pl: "Przypięta do %{path}: wraca tam po przejściu na inną kartę"
+  it: "Fissata a %{path}: ci torna quando passi a un'altra scheda"
 
 # ---------- status bar ----------
 bars.status.note_close:
   en: Close the note
   pl: Zamknij komunikat
+  it: Chiudi il messaggio
 bars.status.left_pane:
   en: "Left pane · "
   pl: "Lewy panel · "
+  it: Riquadro sinistro ·
 bars.status.right_pane:
   en: "Right pane · "
   pl: "Prawy panel · "
+  it: Riquadro destro ·
 bars.status.free_of:
   en: " free of "
   pl: " wolne z "
+  it: " liberi su"
 bars.status.local:
   en: " (local)"
   pl: " (lokalnie)"
+  it: " (locale)"
 bars.status.largest:
   en: "Largest files: "
   pl: "Największe pliki: "
+  it: "File più grandi:"
 bars.status.results:
   en: "Results: "
   pl: "Wyniki: "
+  it: "Risultati:"
 bars.status.of:
   en: " of "
   pl: " z "
+  it: " di"
 bars.status.in_folder:
   en: " in this folder"
   pl: " w tym folderze"
+  it: " in questa cartella"
 bars.status.folders:
   en: "Folders: "
   pl: "Foldery: "
+  it: "Cartelle:"
 bars.status.files:
   en: " · Files: "
   pl: " · Pliki: "
+  it: " · File:"
 bars.status.selected:
   en: " · Selected: "
   pl: " · Zaznaczono: "
+  it: " · Selezionati:"
 bars.status.total:
   en: " · Total: "
   pl: " · Razem: "
+  it: " · Totale:"
 bars.status.hidden_shown:
   en: "hidden shown: %{n}"
   pl: "ukryte widoczne: %{n}"
+  it: "nascosti visibili: %{n}"
 bars.status.hidden:
   en: "hidden: %{n}"
   pl: "ukrytych: %{n}"
+  it: "nascosti: %{n}"
 bars.status.hidden_hide_tip:
   en: Click to hide hidden files again (Ctrl+H)
   pl: Kliknij, aby znów ukryć ukryte pliki (Ctrl+H)
+  it: Fai clic per nascondere di nuovo i file nascosti (Ctrl+H)
 bars.status.hidden_show_tip:
   en: Click to show hidden files (Ctrl+H)
   pl: Kliknij, aby pokazać ukryte pliki (Ctrl+H)
+  it: Fai clic per mostrare i file nascosti (Ctrl+H)
 bars.status.hidden_none_tip:
   en: No hidden files; click to always show them (Ctrl+H)
   pl: Brak ukrytych plików; kliknij, aby pokazywać je zawsze (Ctrl+H)
+  it: Nessun file nascosto; fai clic per mostrarli sempre (Ctrl+H)
 bars.status.disk_free:
   en: "%{free} free of %{total}"
   pl: "%{free} wolne z %{total}"
+  it: "%{free} liberi su %{total}"
 bars.status.filter:
   en: "Filter: %{filter}"
   pl: "Filtr: %{filter}"
+  it: "Filtro: %{filter}"
 bars.status.filter_tip:
   en: Click to clear the filter
   pl: Kliknij, aby wyczyścić filtr
+  it: Fai clic per togliere il filtro
 bars.status.lock:
   en: Format lock
   pl: Blokada formatu
+  it: Formato bloccato
 bars.status.lock_tip:
   en: Click to turn off format lock
   pl: Kliknij, aby wyłączyć blokadę formatu
+  it: Fai clic per sbloccare il formato
 bars.status.flat_tip:
   en: Click to turn off flat view
   pl: Kliknij, aby wyłączyć widok płaski
+  it: Fai clic per disattivare la vista piatta
 bars.status.indexing:
   en: Refreshing the drive index…
   pl: Odświeżam indeks dysków…
+  it: Aggiornamento dell'indice delle unità…
 bars.status.indexing_tip:
   en: Results come from the previous indexing; new files will appear when it finishes
   pl: Wyniki pochodzą z poprzedniego indeksowania; nowe pliki dojdą po jego zakończeniu
+  it: I risultati vengono dall'indice precedente; i nuovi file compariranno alla fine
 bars.version:
   en: "Version: %{v}"
   pl: "Wersja: %{v}"
+  it: "Versione: %{v}"
